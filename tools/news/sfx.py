@@ -12,7 +12,7 @@ import json, re, subprocess, sys, wave
 import numpy as np
 
 SR = 44100
-GAIN = 0.18  # общий уровень: тихо, под голосом
+GAIN = 0.7  # пиковый уровень звуков (0.18 было не слышно под голосом — Дима 01.12 «нету звуков»)
 
 
 def norm(s):
