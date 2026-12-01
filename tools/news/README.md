@@ -22,5 +22,5 @@ music: https://ai-music-tracks.s3.us-east-1.amazonaws.com/0934d8df-6d59-4e08-a42
 
 sfx.py — тихие игрушечные звуки под графику (поп на карточку, плинк на строку, боинг на штамп, тиканье+дзынь на счётчик, перезвон на финальный вопрос). Дима 01.12: «добавляй не музыку, а прикольные звуки тихие, игрушечные». Голос не трогается.
 ```
-python3 sfx.py spec.json words.json OUT/timing.json OUT/sfx.mp3   # → в compose как music {audioUrl: raw sfx.mp3, volume: 1.0}
+python3 sfx.py spec.json words.json OUT/timing.json OUT/sfx.mp3   # → в compose как music {audioUrl: raw sfx.mp3, volume: 2}
 ```
