@@ -194,6 +194,7 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 .w{{display:inline-block;opacity:0}} .k{{color:#ffd400}}
 #src{{left:60px;top:1800px;font-size:26px;font-weight:600;color:rgba(255,255,255,.85);text-shadow:0 2px 6px #000}}
 #handle{{right:60px;top:1800px;font-size:30px;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}}
+#ainote{{left:60px;top:1840px;font-size:21px;font-weight:600;color:rgba(255,255,255,.6);text-shadow:0 1px 4px #000}}
 </style></head><body>
 <div id="top" class="abs"><div class="pill">{spec.get("tag","НОВОСТИ КРИПТЫ")}</div><div class="pill2">{spec.get("date","")}</div></div>
 <div id="paper" class="abs"><div class="half" id="hl1"><div class="in">{paper_in}</div></div><div class="half" id="hl2"><div class="in">{paper_in}</div></div></div>
@@ -203,6 +204,7 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 <div id="cap" class="abs">{''.join(cap)}</div>
 <div id="src" class="abs">{spec.get("source","")}</div>
 <div id="handle" class="abs">{spec.get("handle","@dima_trader_scalper")}</div>
+<div id="ainote" class="abs">{spec.get("ai_note","Голос скопирован ИИ")}</div>
 <script>
 const T={json.dumps(T, ensure_ascii=False)};
 const cl=x=>Math.max(0,Math.min(1,x)), e3=p=>1-Math.pow(1-p,3), back=p=>{{const c=2.0;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
