@@ -42,8 +42,7 @@ python3 make.py carousel.json OUT/     # → OUT/slide1.jpg … slideN.jpg (1080
   `https://upload.wikimedia.org/wikipedia/commons/thumb/<a>/<ab>/<Файл>/1920px-<Файл>` (или 1280px, 960px; 800px — ошибка 400).
   Страница `commons.wikimedia.org/wiki/File:<Файл>` — для проверки автора, года, книги и статуса Public Domain.
 - **archive.org**: поиск `https://archive.org/advancedsearch.php?q=...&fl[]=identifier&fl[]=title&fl[]=year&output=json` работает.
-  Картинки страниц (`archive.org/download/<id>/page/n<N>.jpg`, `iiif.archive.org/...`) отдаются с поддоменов `ia*.us.archive.org` / `iiif.archive.org` —
-  если они закрыты (curl 000), бери график из Wikimedia Commons или делай карусель с цитатами.
+  Картинка страницы: `curl -L -A "$UA" https://archive.org/download/<id>/page/n<N>.jpg` (редирект на ia*.us.archive.org — разрешён с 01.12.2026, скан ~2400×3700). Номер n<N> — порядковый номер страницы в скане (не номер в книге): листай соседние n, пока не найдёшь рисунок.
 - **Gutenberg** из оболочки отвечает 503 — тексты читай через WebFetch.
 - Рисунок вставляется как есть (цвета оригинала не меняются), только обрезка по рамке.
 
