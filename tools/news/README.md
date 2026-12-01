@@ -17,3 +17,5 @@ PREVIEW=3.5,10,15 ...                                 # конкретные с�
 Пример: `example_spec.json` + `example_words.json` (новость 01.12.2026).
 
 Эту папку `tools/` и `log/` при ежемесячной очистке репозитория НЕ удалять.
+
+music: https://ai-music-tracks.s3.us-east-1.amazonaws.com/0934d8df-6d59-4e08-a425-616c3d70eda9/7c441f0e-9cd1-40c2-be03-0e7f94f09533.mp3 (тихий фон для новостей, 56 с; в compose: volume 0.12, duckTo 0.08, fadeMs 400)
