@@ -15,9 +15,9 @@ import json, os, re, subprocess, sys, wave, zlib
 import numpy as np
 
 SR = 44100
-MUSIC_LEVEL = 0.16   # музыка в паузах, тихо
-MUSIC_UNDER = 0.07   # музыка под голосом
-SFX_LEVEL = 0.55     # пики звуков — слышно, но не громче голоса
+MUSIC_LEVEL = 0.09   # музыка в паузах — тихо (Дима: «музыку не громко»)
+MUSIC_UNDER = 0.045  # музыка под голосом
+SFX_LEVEL = 0.28     # звуки не громко
 
 
 def norm(s):
