@@ -483,7 +483,7 @@ h1 .red{color:$red}
 .seal::after{content:"";position:absolute;inset:18px;border-radius:50%;border:3px dashed rgba(255,210,180,.35)}
 .fig{position:relative;margin:.5em auto 0;text-align:center}
 .plate{position:relative;display:inline-block;padding:14px;background:rgba(255,252,240,.35);box-shadow:inset 0 0 0 2px rgba(60,40,20,.35),0 0 0 6px rgba(60,40,20,.06)}
-.plate img{display:block;mix-blend-mode:multiply;filter:contrast(1.05) sepia(.25)}
+.plate img{display:block}
 .plate svg.co{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);overflow:visible}
 .cl{position:absolute;font-family:$notef;color:$notec;font-size:40px;line-height:1.05;white-space:nowrap;transform:translate(-50%,-50%) rotate(-3deg);
   text-shadow:0 0 6px rgba(255,250,235,.95),0 0 3px rgba(255,250,235,.95)}

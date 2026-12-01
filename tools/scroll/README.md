@@ -36,6 +36,17 @@ python3 make.py carousel.json OUT/     # → OUT/slide1.jpg … slideN.jpg (1080
 - `explain` — наше пояснение пунктами «↳» (не цитата; внизу подпись «пояснение @dima_trader_scalper»).
 Дима, 01.12.2026: «ещё можешь туда прям графики вставлять с контекстами, с пояснениями. Только реальные с книги, как есть в книгах. Не выдуманные… Миксуй, чередуй».
 
+## Как скачивать сканы (проверено 01.12.2026)
+- Всегда с заголовком: `curl -A "DimaCarouselBot/1.0 (https://github.com/Dimatraderscalper/reels; noreply@anthropic.com)"`.
+- **Wikimedia Commons**: оригинал с upload.wikimedia.org отдаёт 429 — бери миниатюру стандартной ширины:
+  `https://upload.wikimedia.org/wikipedia/commons/thumb/<a>/<ab>/<Файл>/1920px-<Файл>` (или 1280px, 960px; 800px — ошибка 400).
+  Страница `commons.wikimedia.org/wiki/File:<Файл>` — для проверки автора, года, книги и статуса Public Domain.
+- **archive.org**: поиск `https://archive.org/advancedsearch.php?q=...&fl[]=identifier&fl[]=title&fl[]=year&output=json` работает.
+  Картинки страниц (`archive.org/download/<id>/page/n<N>.jpg`, `iiif.archive.org/...`) отдаются с поддоменов `ia*.us.archive.org` / `iiif.archive.org` —
+  если они закрыты (curl 000), бери график из Wikimedia Commons или делай карусель с цитатами.
+- **Gutenberg** из оболочки отвечает 503 — тексты читай через WebFetch.
+- Рисунок вставляется как есть (цвета оригинала не меняются), только обрезка по рамке.
+
 ## Правила текста
 - Цитаты — только реальные, сверенные с оригиналом (см. задачу «Карусель»). Сокращения внутри цитаты — «…».
 - Современная орфография; «ё» где нужно; кавычки «ёлочки», тире «—».
