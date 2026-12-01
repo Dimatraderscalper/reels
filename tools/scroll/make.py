@@ -58,6 +58,8 @@ def ensure_fonts():
 
 
 E = html.escape
+ARROW = ('<svg viewBox="0 0 64 26"><path d="M3 13 H56 M44 3 L59 13 L44 23" fill="none" stroke="currentColor" '
+         'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 T = lambda s, **kw: Template(s).safe_substitute(**kw)
 
 SKETCH = {
@@ -76,56 +78,47 @@ THEMES = {
         name="обгоревший пергамент", bg="repeating-linear-gradient(92deg,#1e130b 0 14px,#24170d 14px 22px,#1a1009 22px 40px)",
         L=70, T=80, W=940, H=1190, rot=0, PX=100, PT=115, paper="#e2cc98", edge="#2a1305", burn=38,
         title="Ruslan", tw="normal", TS=2.35, body="Old", BS=48, LH=1.45, capf="Ruslan", CS=3.7, numf="Ruslan", NS=54,
-        small="Old", notef=["Hand", "Marck"], ink="#2b190c", red="#8e1d12", rule="#5a3518", handle="rgba(240,215,170,.8)",
-        swipe="листай, как страницы →"),
+        small="Old", notef=["Hand", "Marck"], ink="#2b190c", red="#8e1d12", rule="#5a3518", handle="rgba(240,215,170,.8)"),
     "folio": dict(  # страница кожаного фолианта
         name="кожаный фолиант", bg="radial-gradient(ellipse at 50% 40%,#5a2c17,#2a120a 72%)",
         L=95, T=70, W=900, H=1210, rot=0, PX=105, PT=150, paper="#eee1bf", edge="#6b4a26", burn=0,
         title="Yeseva", tw="normal", TS=2.05, body="Garamond", BS=50, LH=1.42, capf="Yeseva", CS=3.4, numf="CormSC", NS=50,
-        small="Garamond", notef=["Marck", "Hand"], ink="#2a1c10", red="#7e1a12", rule="#7a5a32", handle="rgba(230,200,140,.8)",
-        swipe="листай →"),
+        small="Garamond", notef=["Marck", "Hand"], ink="#2a1c10", red="#7e1a12", rule="#7a5a32", handle="rgba(230,200,140,.8)"),
     "manuscript": dict(  # рукопись на пергаменте с золотой буквицей
         name="рукопись с золотой буквицей", bg="radial-gradient(ellipse at 50% 40%,#1f2a4a,#0a0f1f 75%)",
         L=80, T=75, W=920, H=1200, rot=0, PX=120, PT=125, paper="#f1e4c3", edge="#8a6a3a", burn=12,
         title="CormSC", tw="normal", TS=2.2, body="Kurale", BS=46, LH=1.5, capf="Playfair", CS=3.3, numf="CormSC", NS=54,
-        small="Garamond", notef=["Caveat"], ink="#2a1f16", red="#a3221a", rule="#b8860b", handle="rgba(220,200,150,.8)",
-        swipe="листай →"),
+        small="Garamond", notef=["Caveat"], ink="#2a1f16", red="#a3221a", rule="#b8860b", handle="rgba(220,200,150,.8)"),
     "birch": dict(  # берестяная грамота
         name="берестяная грамота", bg="linear-gradient(170deg,#26301d,#0f140b)",
         L=60, T=95, W=960, H=1160, rot=None, PX=95, PT=120, paper="#e7d4b3", edge="#7a5a3a", burn=22,
         title="Kurale", tw="normal", TS=2.3, body="Kurale", BS=48, LH=1.48, capf="Kurale", CS=3.4, numf="Kurale", NS=52,
-        small="Kurale", notef=["Caveat"], ink="#45301f", red="#8a2a14", rule="#6b4a2e", handle="rgba(225,215,180,.8)",
-        swipe="листай →"),
+        small="Kurale", notef=["Caveat"], ink="#45301f", red="#8a2a14", rule="#6b4a2e", handle="rgba(225,215,180,.8)"),
     "ledger": dict(  # купеческая конторская книга
         name="купеческая конторская книга", bg="radial-gradient(ellipse at 50% 40%,#2a4a33,#0e1d13 75%)",
         L=70, T=75, W=940, H=1200, rot=None, PX=0, PT=232, paper="#f3ead3", edge="#8a7a5a", burn=0,
         title="Marck", tw="normal", TS=2.15, body="Marck", BS=52, LH="64px", capf="Vibes", CS=2.6, numf="Old", NS=40,
-        small="Old", notef=["Caveat"], ink="#1d2650", red="#9b1c16", rule="#9b1c16", handle="rgba(215,230,210,.8)",
-        swipe="листай →"),
+        small="Old", notef=["Caveat"], ink="#1d2650", red="#9b1c16", rule="#9b1c16", handle="rgba(215,230,210,.8)"),
     "gazette": dict(  # пожелтевшая газета начала XX века
         name="старая биржевая газета", bg="linear-gradient(160deg,#34322d,#151412)",
         L=60, T=65, W=960, H=1220, rot=None, PX=95, PT=268, paper="#e6dcc0", edge="#5a5240", burn=0,
         title="Playfair", tw="900", TS=1.95, body="Old", BS=46, LH=1.45, capf="Playfair", CS=3.4, numf="Playfair", NS=42,
-        small="Old", notef=["Hand", "Caveat"], ink="#1d1a14", red="#7a1a12", rule="#1d1a14", handle="rgba(230,225,210,.75)",
-        swipe="листай →"),
+        small="Old", notef=["Hand", "Caveat"], ink="#1d1a14", red="#7a1a12", rule="#1d1a14", handle="rgba(230,225,210,.75)"),
     "washi": dict(  # японский свиток на рисовой бумаге
         name="японский свиток (рисовая бумага)", bg="linear-gradient(180deg,#1a0f0e,#050303)",
         L=110, T=85, W=860, H=1180, rot=0, PX=95, PT=125, paper="#f4eee0", edge="#a89a80", burn=14,
         title="Prata", tw="normal", TS=2.05, body="Alice", BS=46, LH=1.5, capf="Prata", CS=3.2, numf="Prata", NS=44,
-        small="Alice", notef=["Caveat"], ink="#1a1714", red="#b3261e", rule="#b3261e", handle="rgba(235,220,200,.75)",
-        swipe="листай →"),
+        small="Alice", notef=["Caveat"], ink="#1a1714", red="#b3261e", rule="#b3261e", handle="rgba(235,220,200,.75)"),
     "letter": dict(  # старое письмо с сургучом
         name="старое письмо с сургучной печатью", bg="radial-gradient(ellipse at 45% 35%,#4a2e18,#160b05 75%)",
         L=80, T=85, W=920, H=1180, rot=None, PX=100, PT=130, paper="#efe4ca", edge="#7a5a36", burn=8,
         title="Vibes", tw="normal", TS=2.6, body="Garamond", BS=50, LH=1.42, capf="Vibes", CS=3.0, numf="CormSC", NS=48,
-        small="Garamond", notef=["Hand", "Marck"], ink="#3a2416", red="#7a1d12", rule="#7a5a36", handle="rgba(240,215,170,.8)",
-        swipe="листай →", italic=True),
+        small="Garamond", notef=["Hand", "Marck"], ink="#3a2416", red="#7a1d12", rule="#7a5a36", handle="rgba(240,215,170,.8)", italic=True),
     "typewriter": dict(  # машинописный лист 1920-х
         name="машинописная выписка 1920-х", bg="linear-gradient(160deg,#2f3631,#151a17)",
         L=90, T=70, W=900, H=1210, rot=None, PX=95, PT=135, paper="#f1ebdc", edge="#8a826a", burn=0,
         title="Mono", tw="normal", TS=1.85, body="Mono", BS=42, LH=1.55, capf="Mono", CS=1.0, numf="Mono", NS=38,
-        small="Mono", notef=["Caveat", "Hand"], ink="#1b1b1d", red="#b0201a", rule="#1b1b1d", handle="rgba(220,225,220,.75)",
-        swipe="листай →"),
+        small="Mono", notef=["Caveat", "Hand"], ink="#1b1b1d", red="#b0201a", rule="#1b1b1d", handle="rgba(220,225,220,.75)"),
 }
 
 
@@ -334,8 +327,11 @@ h1 .red{color:$red}
 .rule::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;background:$red;transform:translate(-50%,-50%) rotate(45deg)}
 .note{position:absolute;font-family:$notef;color:$notec;font-size:46px;line-height:1.12;transform:rotate(-3deg)}
 .sk{position:absolute}
-.pg{position:absolute;left:0;right:0;bottom:84px;text-align:center;font-family:$small;font-size:28px;color:$ink;opacity:.6}
-.swipe{position:absolute;left:0;right:0;bottom:100px;text-align:center;font-family:$small;font-style:italic;font-size:32px;color:$ink;opacity:.75}
+.pg{position:absolute;left:0;right:0;bottom:142px;text-align:center;font-family:$small;font-weight:700;font-size:38px;color:$ink;opacity:.9}
+.pg.last{bottom:92px}
+.swipe{position:absolute;left:0;right:0;bottom:76px;display:flex;align-items:center;justify-content:center;gap:18px;
+  font-family:$numf;font-weight:$tw;font-size:46px;line-height:1;letter-spacing:.08em;text-transform:uppercase;color:$red}
+.swipe svg{width:78px;height:32px;flex:none}
 .handle{position:absolute;bottom:22px;right:40px;font-family:Old;font-style:italic;font-size:28px;color:$handle}
 .seal{position:absolute;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 25px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;
   font-family:Ruslan;color:rgba(255,225,200,.8);font-size:52px}
@@ -381,7 +377,7 @@ h1 .red{color:$red}
                           f'<div class="mr3"></div><div class="mr4"></div></div>')
         if k == "washi" and s["type"] != "cover":
             page_extra += '<div class="brush"></div>'
-        reserve = 330
+        reserve = 410
         if s["type"] == "cover":
             parts = s["title"].split("|")
             title = E(parts[0]) + ("<br><span class='red'>" + E(parts[1]) + "</span>" if len(parts) > 1 else "")
@@ -392,7 +388,6 @@ h1 .red{color:$red}
             body = (f'<div class="box" data-fit="{maxh}" style="top:{top}px">{kick}'
                     f'<h1>{title}</h1><div class="sub">{sub}</div></div>')
             page_extra += cover_extra(k, r, t, s, W, H)
-            page_extra += f'<div class="swipe">{E(t["swipe"])}</div>'
         elif s["type"] == "quote":
             txt = s["text"].strip()
             cap = f'<span class="cap"><b>{E(txt[0])}</b></span>' if k == "manuscript" else f'<span class="cap">{E(txt[0])}</span>'
@@ -401,11 +396,11 @@ h1 .red{color:$red}
                     f'<div class="text">{cap}{E(txt[1:])}</div><div class="src">{E(s.get("src", ""))}</div></div>')
             if s.get("note"):
                 nx = PX + 10 if k != "ledger" else 170
-                page_extra += (f'<div class="note" data-fit="170" style="left:{nx}px;top:{H - reserve + r.randint(20, 45)}px;'
-                               f'width:{W - nx - 330}px;transform:rotate({r.uniform(-4.5, -1.5):.1f}deg)">{E(s["note"]).replace(chr(10), "<br>")}</div>')
+                page_extra += (f'<div class="note" data-fit="150" style="left:{nx}px;top:{H - reserve + r.randint(15, 35)}px;'
+                               f'width:{W - nx - 370}px;transform:rotate({r.uniform(-4.5, -1.5):.1f}deg)">{E(s["note"]).replace(chr(10), "<br>")}</div>')
             sk = s.get("sketch", "none")
             if sk in SKETCH:
-                page_extra += (f'<svg class="sk" style="left:{W - max(PX, 95) - 245 + r.randint(-15, 15)}px;top:{H - reserve + r.randint(0, 25)}px" width="240" height="240" viewBox="0 0 260 260">'
+                page_extra += (f'<svg class="sk" style="left:{W - max(PX, 95) - 245 + r.randint(-15, 15)}px;top:{H - reserve + r.randint(0, 15)}px" width="220" height="220" viewBox="0 0 260 260">'
                                + SKETCH[sk].replace("INK", t["ink"]).replace("RED", t["red"]) + "</svg>")
         elif s["type"] == "end":
             top = PT + 140
@@ -414,8 +409,11 @@ h1 .red{color:$red}
                     f'<div class="endsub">{E(s.get("sub", ""))}</div></div>')
         else:
             raise SystemExit("unknown slide type " + s["type"])
+        # Дима 01.12.2026: «чуть жирнее цифры страниц и слово листай дальше со стрелкой большими буквами снизу»
+        if i < n:
+            page_extra += f'<div class="swipe">Листай дальше{ARROW}</div>'
         if s["type"] != "cover":
-            page_extra += f'<div class="pg">{i} / {n}</div>'
+            page_extra += f'<div class="pg{" last" if i == n else ""}">{i} / {n}</div>'
         out.append(f'<div class="slide" id="s{i}"><div class="glow"></div><svg class="gr" width="1080" height="1350"><rect width="100%" height="100%" filter="url(#grain)"/></svg>'
                    f'<div class="page">{paper}<div class="ink">{ink_extra}{body}</div>{page_extra}{over}</div>'
                    f'<div class="handle">@dima_trader_scalper</div></div>')
