@@ -61,8 +61,11 @@ def build(spec, words):
     scenes = spec.get("scenes", [])
     end_at = cue(spec.get("end", {}).get("at"), None)
     if end_at is None:
-        try: end_at = cue("подписыва")
-        except SystemExit: end_at = TOTAL - 1.2
+        end_at = None
+        for w in ("знаете", "подписыва"):
+            try: end_at = cue(w); break
+            except SystemExit: pass
+        if end_at is None: end_at = TOTAL - 1.2
     starts = [cue(s["start"]) for s in scenes]
     bounds = starts + [end_at]
     cover = spec.get("cover", {})
@@ -186,8 +189,8 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 .big .p{{font-size:150px;font-weight:900;letter-spacing:-3px;white-space:nowrap}} .big .s{{font-size:40px;font-weight:800;margin-top:6px}}
 .arrow{{left:470px;top:1000px;opacity:0}}
 .hd{{top:400px;padding:46px 52px}} .hd .h{{font-size:{spec.get('headline_size',92)}px;font-weight:900;line-height:1.05;margin-top:10px}} .hd .h b{{color:var(--acc)}}
-#end{{left:0;top:0;width:{W}px;height:{HGT}px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,18,.55);opacity:0}}
-#end .a{{font-size:86px;font-weight:900;color:#fff;letter-spacing:2px}} #end .b{{font-size:48px;font-weight:800;color:#ffd400;margin-top:18px}}
+#end{{left:0;top:0;width:{W}px;height:{HGT}px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:380px;box-sizing:border-box;background:rgba(10,12,18,.6);opacity:0}}
+#end .a{{font-size:{spec.get("end",{}).get("size",80)}px;font-weight:900;color:#fff;letter-spacing:1px;text-align:center;line-height:1.08;padding:0 80px}} #end .b{{font-size:46px;font-weight:800;color:#ffd400;margin-top:26px;text-align:center;padding:0 80px}}
 #cap{{left:60px;top:1440px;width:960px;height:300px}}
 .sent{{position:absolute;left:0;top:50%;transform:translateY(-50%);width:960px;text-align:center;font-weight:900;font-size:66px;line-height:1.18;color:#fff;
   text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.9),3px 3px 0 #000,-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000;opacity:0}}
@@ -200,7 +203,7 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 <div id="paper" class="abs"><div class="half" id="hl1"><div class="in">{paper_in}</div></div><div class="half" id="hl2"><div class="in">{paper_in}</div></div></div>
 {f'<div id="cst" class="abs stamp {cst.get("style","red")}">{cst["text"]}</div>' if cst else ''}
 {''.join(parts)}
-<div id="end" class="abs"><div class="a">{spec.get("end",{}).get("text","ПОДПИСЫВАЙТЕСЬ")}</div><div class="b">{spec.get("handle","@dima_trader_scalper")}</div></div>
+<div id="end" class="abs"><div class="a">{spec.get("end",{}).get("text","А ВЫ ЗНАЕТЕ?")}</div><div class="b">{spec.get("end",{}).get("sub","Пишите своё мнение в комментариях")}</div></div>
 <div id="cap" class="abs">{''.join(cap)}</div>
 <div id="src" class="abs">{spec.get("source","")}</div>
 <div id="handle" class="abs">{spec.get("handle","@dima_trader_scalper")}</div>
