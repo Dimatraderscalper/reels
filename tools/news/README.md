@@ -18,4 +18,4 @@ PREVIEW=3.5,10,15 ...                                 # конкретные с�
 
 Эту папку `tools/` и `log/` при ежемесячной очистке репозитория НЕ удалять.
 
-music: https://ai-music-tracks.s3.us-east-1.amazonaws.com/0934d8df-6d59-4e08-a425-616c3d70eda9/7c441f0e-9cd1-40c2-be03-0e7f94f09533.mp3 (тихий фон для новостей, 56 с; в compose: volume 0.08, duckTo 0.05, fadeMs 400; голос всегда через voice-isolator, чтобы не фонил)
+music: https://ai-music-tracks.s3.us-east-1.amazonaws.com/0934d8df-6d59-4e08-a425-616c3d70eda9/7c441f0e-9cd1-40c2-be03-0e7f94f09533.mp3 (сейчас НЕ используется: 01.12 Дима — голос «фонит», голос не чистить и не обрабатывать, музыку не класть, пока сам не попросит)
