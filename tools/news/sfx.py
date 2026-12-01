@@ -12,54 +12,64 @@ import json, re, subprocess, sys, wave
 import numpy as np
 
 SR = 44100
-GAIN = 0.7  # пиковый уровень звуков (0.18 было не слышно под голосом — Дима 01.12 «нету звуков»)
+GAIN = 0.95  # громко и чётко (Дима 01.12: «сделай нормальные звуки как раньше… чтобы их слышно было»)
 
 
 def norm(s):
     return re.sub(r"[^\wё-]", "", s.lower().replace("ё", "е"))
 
 
-def env(n, a=0.004, d=0.12):
-    t = np.arange(n) / SR
-    return np.minimum(1, t / a) * np.exp(-t / d)
+rng = np.random.default_rng(5)
 
 
-def tone(f0, f1, dur, d=0.12, harm=(1.0,)):
-    n = int(SR * dur); t = np.arange(n) / SR
-    f = np.linspace(f0, f1, n); ph = 2 * np.pi * np.cumsum(f) / SR
-    x = sum(w * np.sin((k + 1) * ph) for k, w in enumerate(harm))
-    return x * env(n, d=d)
+def tt(d): return np.arange(int(SR * d)) / SR
+def hp(x): return np.diff(np.diff(x, prepend=0), prepend=0)
 
 
-def pop():      # мягкий «поп» — появление карточки
-    return 0.9 * tone(900, 300, 0.09, d=0.03)
+def add(buf, t0, x, g=1.0):
+    i = int(t0 * SR); e = min(len(buf), i + len(x)); buf[i:e] += g * x[:e - i]
 
 
-def plink():    # «плинк» — строка/пункт
-    return 0.6 * tone(1568, 1568, 0.35, d=0.09, harm=(1, 0.3, 0.1))
+# звуки «как раньше» (из прошлых роликов Димы: свуш, поп, дзынь, удар, стук)
+def whoosh(d=.6):
+    t = tt(d); nz = rng.standard_normal(len(t)); env = np.sin(np.pi * t / d) ** 2
+    y = np.convolve(nz, np.ones(9) / 9, mode="same"); return (hp(y) * 2 + y * .6) * env * .6
 
 
-def boing():    # игрушечный «боинг» — штамп
-    n = int(SR * 0.45); t = np.arange(n) / SR
-    f = 220 + 90 * np.sin(2 * np.pi * 9 * t) * np.exp(-t / 0.2)
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    return 0.8 * np.sin(ph) * env(n, d=0.16)
+def pop():
+    t = tt(.16); f = 900 - 450 * t / .16; ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.exp(-t * 26) * .9 + .4 * hp(rng.standard_normal(len(t))) * np.exp(-t * 200)
 
 
-def ding():     # «дзынь» — цифра досчиталась
-    return 0.55 * (tone(2093, 2093, 0.6, d=0.18, harm=(1, 0.4)) + 0.5 * tone(3136, 3136, 0.6, d=0.12))
+def ding():
+    t = tt(1.2); return (np.sin(2 * np.pi * 1318 * t) + .5 * np.sin(2 * np.pi * 1976 * t) + .25 * np.sin(2 * np.pi * 2637 * t)) * np.exp(-t * 4.5) * .55
 
 
-def tick():     # тиканье счётчика
-    return 0.35 * tone(2600, 2400, 0.025, d=0.008)
+def knock():
+    t = tt(.25); f = 140 + 120 * np.exp(-t * 60); ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.exp(-t * 28) + .5 * np.sin(2 * np.pi * 2400 * t) * np.exp(-t * 160)
 
 
-def chime():    # финальный вопрос — три ноты вверх
-    out = np.zeros(int(SR * 0.9))
-    for i, f in enumerate((1047, 1319, 1568)):
-        s = 0.5 * tone(f, f, 0.5, d=0.15, harm=(1, 0.3)); o = int(SR * 0.12 * i)
-        out[o:o + len(s)] += s
-    return out
+def impact():
+    t = tt(1.0); f = 45 + 70 * np.exp(-t * 14); ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.exp(-t * 3.5) * .9
+
+
+def stampfx():   # штамп: удар + стук
+    x = np.zeros(int(SR * 1.0)); add(x, 0, impact(), .8); add(x, 0, knock(), .9); return x
+
+
+def tick():
+    t = tt(.03); return np.sin(2 * np.pi * 2400 * t) * np.exp(-t * 180) * .5
+
+
+def endfx():     # финальный вопрос: свуш + дзынь
+    x = np.zeros(int(SR * 1.6)); add(x, 0, whoosh(.5), .8); add(x, .35, ding(), 1.0); return x
+
+
+plink = pop
+boing = stampfx
+chime = endfx
 
 
 def main(spec_p, words_p, timing_p, out_p):
@@ -83,7 +93,7 @@ def main(spec_p, words_p, timing_p, out_p):
     st = (spec.get("cover") or {}).get("stamp")
     if st: ev.append((cue(st.get("at")), boing))
     for i, sc in enumerate(spec.get("scenes", [])):
-        if i + 1 < len(seg): ev.append((seg[i + 1], pop))
+        if i + 1 < len(seg): ev.append((seg[i + 1] - 0.15, whoosh))
         if sc.get("stamp"): ev.append((cue(sc["stamp"].get("at")), boing))
         for r in sc.get("rows", []) or []:
             if r.get("at"): ev.append((cue(r["at"]), plink))
