@@ -3,20 +3,24 @@
 
 Дима 01.12.2026: «2 раза в неделю вечером делай карусели, реальные слова, всё красиво, про психологию, про графики,
 про трейдинг… проверяй на сто раз и перевод, и правильность написанного, и достоверность, карусель из 3–4 слайдов».
-И: «меняй каждый раз образ книги старинной, не одну и ту же» → 9 разных образов (THEMES), подряд не повторять.
+И: «меняй каждый раз образ книги старинной, не одну и ту же» → 12 разных образов (THEMES), подряд не повторять.
 
 python3 make.py carousel.json OUTDIR   → OUTDIR/slide1.jpg … slideN.jpg + OUTDIR/sheet.jpg (лист для проверки)
 Код выхода 2 = текст не влез (шрифт ужался слишком сильно) → сократи текст/раздели на слайды.
 
 carousel.json:
 {
-  "theme": "scroll|folio|manuscript|birch|ledger|gazette|washi|letter|typewriter",
+  "theme": "scroll|folio|manuscript|birch|ledger|gazette|washi|letter|typewriter|papyrus|lubok|oldrus",
   "seed": 123,
   "dateline": "НЬЮ-ЙОРК · 1902",            # (необяз.) для газеты; иначе берётся kicker обложки
   "slides": [
     {"type": "cover", "kicker": "АМСТЕРДАМ · 1688", "title": "Смятение|смятений", "sub": "…", "seal": "1688"},
     {"type": "quote", "num": "ПРАВИЛО I", "text": "…", "src": "— Хосе де ла Вега, «Смятение смятений», 1688",
        "note": "по-нашему: …", "sketch": "candles|up|down|scales|eye|hourglass|none"},
+    {"type": "figure", "num": "ГРАФИК ИЗ КНИГИ", "img": "fig1.png",            # реальный скан рисунка из книги (только обрезан)
+       "caption": "Рис. 12 из книги …, 1930, с. 45", "explain": "что на графике (1–2 фразы)",
+       "callouts": [{"x": 0.55, "y": 0.62, "text": "пробой", "dx": -0.18, "dy": 0.12, "circle": 0.05}]},   # x,y — доли рисунка
+    {"type": "explain", "num": "ЧТО ТУТ ПРОИСХОДИТ", "points": ["…", "…", "…"], "note": "…", "sketch": "up"},   # наше пояснение, не цитата
     {"type": "end", "text": "А ты какое правило нарушаешь чаще всего?", "sub": "сохрани себе — перечитаешь перед сделкой"}
   ]
 }
@@ -46,6 +50,11 @@ FONTS = [  # family, file, extra descriptor, путь в google/fonts (для д
     ("CormSC", "CormorantSC-Bold.ttf", "", "ofl/cormorantsc/CormorantSC-Bold.ttf"),
     ("Vibes", "GreatVibes-Regular.ttf", "", "ofl/greatvibes/GreatVibes-Regular.ttf"),
     ("Mono", "PTM55FT.ttf", "", "ofl/ptmono/PTM55FT.ttf"),
+    ("Philo", "Philosopher-Regular.ttf", "", "ofl/philosopher/Philosopher-Regular.ttf"),
+    ("Philo", "Philosopher-Bold.ttf", "font-weight:bold;", "ofl/philosopher/Philosopher-Bold.ttf"),
+    ("Alegreya", "Alegreya.ttf", "font-weight:400 900;", "ofl/alegreya/Alegreya%5Bwght%5D.ttf"),
+    ("Alegreya", "Alegreya-Italic.ttf", "font-style:italic;font-weight:400 900;", "ofl/alegreya/Alegreya-Italic%5Bwght%5D.ttf"),
+    ("AlegSC", "AlegreyaSC-Bold.ttf", "", "ofl/alegreyasc/AlegreyaSC-Bold.ttf"),
 ]
 
 
@@ -119,6 +128,22 @@ THEMES = {
         L=90, T=70, W=900, H=1210, rot=None, PX=95, PT=135, paper="#f1ebdc", edge="#8a826a", burn=0,
         title="Mono", tw="normal", TS=1.85, body="Mono", BS=42, LH=1.55, capf="Mono", CS=1.0, numf="Mono", NS=38,
         small="Mono", notef=["Caveat", "Hand"], ink="#1b1b1d", red="#b0201a", rule="#1b1b1d", handle="rgba(220,225,220,.75)"),
+    # Дима 01.12.2026: «можно ещё папирус добавить, русские народные старые книги древние рваные, чёрно-белые»
+    "papyrus": dict(  # египетский папирус: волокна полосами, рваные края, цветной фриз
+        name="папирус", bg="radial-gradient(ellipse at 50% 40%,#3d2c17,#120b04 75%)",
+        L=70, T=80, W=940, H=1190, rot=None, PX=105, PT=150, paper="#d8bd84", edge="#6b4a1e", burn=24,
+        title="Philo", tw="bold", TS=1.95, body="Alegreya", BS=48, LH=1.45, capf="Philo", CS=3.4, numf="AlegSC", NS=50,
+        small="Alegreya", notef=["Caveat", "Hand"], ink="#2e1d0c", red="#9a2f14", rule="#7a5320", handle="rgba(235,210,160,.8)"),
+    "lubok": dict(  # старая русская народная книга (лубок): гравюрная заставка, ручная раскраска, рваный лист
+        name="русская народная книга (лубок), рваная", bg="linear-gradient(170deg,#2a1d14,#0f0906)",
+        L=70, T=75, W=940, H=1200, rot=None, PX=110, PT=190, paper="#ece0c3", edge="#5a4026", burn=0,
+        title="Ruslan", tw="normal", TS=2.2, body="Old", BS=48, LH=1.45, capf="Ruslan", CS=3.6, numf="Ruslan", NS=52,
+        small="Old", notef=["Hand", "Marck"], ink="#1b130d", red="#b3261e", rule="#1b130d", handle="rgba(235,215,180,.8)", torn=True),
+    "oldrus": dict(  # чёрно-белая старопечатная русская страница, рваная
+        name="старопечатная русская книга, чёрно-белая, рваная", bg="linear-gradient(165deg,#2c2c2c,#0d0d0d)",
+        L=70, T=75, W=940, H=1200, rot=None, PX=110, PT=190, paper="#e9e6de", edge="#555555", burn=0,
+        title="Kurale", tw="normal", TS=2.3, body="Old", BS=48, LH=1.45, capf="Kurale", CS=3.6, numf="Kurale", NS=52,
+        small="Old", notef=["Caveat"], ink="#141414", red="#5a1410", rule="#141414", handle="rgba(225,225,225,.75)", torn=True, bw=True),
 }
 
 
@@ -194,6 +219,31 @@ h1::after{content:"";display:block;margin-top:.25em;border-bottom:3px dashed $in
 .cap{float:none;font-size:1em;line-height:inherit;margin:0;color:$red}
 .num{text-align:left} .rule{background:none;border-top:3px dashed $ink;height:0;margin:.6em 0;opacity:.6} .rule::after{display:none}
 .stamp{position:absolute;border:7px double #b0201a;color:#b0201a;font-family:Mono;font-size:44px;padding:8px 22px;letter-spacing:.12em;opacity:.8;filter:url(#stamp)}"""
+    if k == "papyrus":
+        return """.paper{filter:url(#burn);border-radius:4px;box-shadow:inset 0 0 90px rgba(110,70,20,.55),0 22px 60px rgba(0,0,0,.6)}
+.strips{position:absolute;inset:0;mix-blend-mode:multiply;background:
+ repeating-linear-gradient(90deg,rgba(255,240,200,.10) 0 58px,rgba(110,70,25,.10) 58px 62px,rgba(255,240,200,0) 62px 118px,rgba(110,70,25,.07) 118px 121px),
+ repeating-linear-gradient(0deg,rgba(255,240,200,.08) 0 64px,rgba(110,70,25,.10) 64px 67px,rgba(255,240,200,0) 67px 128px)}
+.frieze{position:absolute;left:56px}
+h1{text-transform:uppercase;letter-spacing:.05em} .num{letter-spacing:.18em}
+.cart{position:absolute;width:250px;height:104px;border:6px solid $ink;border-radius:52px;display:flex;align-items:center;justify-content:center;
+  font-family:Philo;font-weight:bold;font-size:50px;color:$red;letter-spacing:.06em;box-shadow:inset 0 0 0 4px rgba(154,47,20,.25)}
+.cart::after{content:"";position:absolute;right:-22px;top:10px;bottom:10px;width:8px;background:$ink;border-radius:3px}"""
+    if k in ("lubok", "oldrus"):
+        css = """.tw{position:absolute;inset:0;filter:drop-shadow(0 18px 26px rgba(0,0,0,.65))}
+.rim{position:absolute;inset:0;transform:scale(1.009);background:#f6efdc}
+.paper{box-shadow:inset 0 0 70px rgba(110,80,40,.35)}
+.wframe{position:absolute;inset:40px;border:7px solid $ink;outline:2px solid $ink;outline-offset:-18px;opacity:.9}
+.zast{position:absolute;left:72px;top:62px}
+.rule{background:$ink;height:3px;margin:.45em 10%} .rule::after{background:$red;width:14px;height:14px}"""
+        if k == "lubok":
+            css += """
+.cap{text-shadow:5px 4px 0 rgba(201,138,43,.6)} h1 .red{text-shadow:4px 3px 0 rgba(201,138,43,.45)}"""
+        else:
+            css += """
+.slide{filter:grayscale(1) contrast(1.12)} .rim{background:#f4f4f2}
+.paper>svg.tex{opacity:.6}"""
+        return css
     return ""
 
 
@@ -202,8 +252,98 @@ def ink_blot(r, x, y):
     return f'<svg class="tex" style="opacity:1;mix-blend-mode:normal"><g filter="url(#brushf)">{c}</g></svg>'
 
 
+def frieze(r, w, h=26):
+    """Египетский фриз: цветные блоки между чёрными линиями."""
+    cols = ["#c98a2b", "#2f6f6a", "#9a2f14", "#c98a2b", "#1f4f7a"]
+    out, x, i = [], 4, 0
+    while x < w - 20:
+        out.append(f'<rect x="{x}" y="5" width="16" height="{h - 10}" fill="{cols[i % len(cols)]}" opacity=".85"/>'
+                   f'<rect x="{x + 16}" y="5" width="5" height="{h - 10}" fill="#2e1d0c"/>')
+        x += 21; i += 1
+    return (f'<svg width="{w}" height="{h}"><rect x="1" y="1" width="{w - 2}" height="3" fill="#2e1d0c"/>{"".join(out)}'
+            f'<rect x="1" y="{h - 4}" width="{w - 2}" height="3" fill="#2e1d0c"/></svg>')
+
+
+def zastavka(r, w, h, colored):
+    """Заставка старой русской книги (гравюра): рамка, медальон, ромбы, вьюн. Лубок — ручная раскраска со сдвигом."""
+    cx, cy = w / 2, h / 2
+    ink = "#141414"
+    red, ochre, green = ("#b3261e", "#c98a2b", "#3d6b35") if colored else ("#444", "#777", "#555")
+    fills, lines = [], []
+    lines.append(f'<rect x="3" y="3" width="{w - 6}" height="{h - 6}" fill="none" stroke="{ink}" stroke-width="5"/>'
+                 f'<rect x="11" y="11" width="{w - 22}" height="{h - 22}" fill="none" stroke="{ink}" stroke-width="2"/>')
+    amp = h / 2 - 20
+    for side in (-1, 1):  # вьюн от медальона к краям
+        d = f"M{cx + side * 36} {cy}"
+        x = cx + side * 36
+        up = True
+        while (x < w - 30) if side > 0 else (x > 30):
+            nx = x + side * 31
+            d += f" Q{(x + nx) / 2} {cy + (-amp if up else amp)} {nx} {cy}"
+            x = nx; up = not up
+        lines.append(f'<path d="{d}" fill="none" stroke="{ink}" stroke-width="2.5"/>')
+    x, i = cx + 78, 0
+    while x < w - 40:
+        for xx in (x, w - x):
+            pts = f"{xx},{cy - 17} {xx + 13},{cy} {xx},{cy + 17} {xx - 13},{cy}"
+            fills.append(f'<polygon points="{pts}" fill="{(ochre, green)[i % 2]}"/>')
+            lines.append(f'<polygon points="{pts}" fill="none" stroke="{ink}" stroke-width="2.5"/><circle cx="{xx}" cy="{cy}" r="3.5" fill="{ink}"/>')
+        x += 62; i += 1
+    fills.append(f'<circle cx="{cx}" cy="{cy}" r="31" fill="{red}"/>')
+    petals = "".join(f'<ellipse cx="{cx}" cy="{cy - 17}" rx="6" ry="13" fill="none" stroke="{ink}" stroke-width="2.2" transform="rotate({a} {cx} {cy})"/>'
+                     for a in range(0, 360, 45))
+    lines.append(f'<circle cx="{cx}" cy="{cy}" r="31" fill="none" stroke="{ink}" stroke-width="3"/>{petals}<circle cx="{cx}" cy="{cy}" r="5" fill="{ink}"/>')
+    dx, dy = (r.uniform(2, 5), r.uniform(1, 4)) if colored else (0, 0)
+    return (f'<svg class="zast" width="{w}" height="{h}"><g transform="translate({dx:.1f} {dy:.1f})" opacity=".85">{"".join(fills)}</g>'
+            f'{"".join(lines)}</svg>')
+
+
+def torn_poly(r, W, H, d=11):
+    """Рваный край листа + оторванный угол + надрыв: точки для clip-path."""
+    pts = []
+    x = 0
+    while x < W: pts.append([x, r.uniform(0, d)]); x += r.uniform(6, 22)
+    y = 0
+    while y < H: pts.append([W - r.uniform(0, d), y]); y += r.uniform(6, 22)
+    x = W
+    while x > 0: pts.append([x, H - r.uniform(0, d)]); x -= r.uniform(6, 22)
+    y = H
+    while y > 0: pts.append([r.uniform(0, d), y]); y -= r.uniform(6, 22)
+    cx, cy = r.choice([(0, 0), (W, 0), (W, H), (0, H)])
+    a, b = r.uniform(80, 160), r.uniform(60, 140)
+    sx, sy = (1 if cx == 0 else -1), (1 if cy == 0 else -1)
+    out = []
+    for px, py in pts:
+        dx, dy = abs(px - cx), abs(py - cy)
+        q = dx / a + dy / b
+        if q < 1:
+            if q < 0.02:
+                continue
+            px, py = cx + sx * dx / q + r.uniform(-4, 4), cy + sy * dy / q + r.uniform(-4, 4)
+        out.append([px, py])
+    y0 = r.uniform(H * .3, H * .7)  # надрыв на левом или правом краю
+    side_left = r.random() < .5
+    depth = r.uniform(28, 46)
+    best = min(range(len(out)), key=lambda j: abs(out[j][1] - y0) + (0 if (out[j][0] < W / 2) == side_left else 9e9))
+    notch = ([[depth * .5, y0 + 7], [depth, y0], [depth * .35, y0 - 6]] if side_left
+             else [[W - depth * .5, y0 - 7], [W - depth, y0], [W - depth * .35, y0 + 6]])
+    out[best + 1:best + 1] = notch
+    return ", ".join(f"{px:.0f}px {py:.0f}px" for px, py in out)
+
+
 def paper_decor(k, r, W, H):
     """Текстура и детали внутри листа (под текстом)."""
+    if k == "papyrus":
+        fib = "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y + r.randint(-5, 5)}" stroke="#7a5320" stroke-width="{r.uniform(.5, 1.4):.1f}" opacity="{r.uniform(.15, .35):.2f}"/>'
+                      for y in range(6, H, r.randint(5, 9)))
+        fib += "".join(f'<line x1="{x}" y1="0" x2="{x + r.randint(-4, 4)}" y2="{H}" stroke="#7a5320" stroke-width="{r.uniform(.4, 1.0):.1f}" opacity="{r.uniform(.08, .2):.2f}"/>'
+                       for x in range(10, W, r.randint(14, 24)))
+        return (f'<div class="strips"></div><svg class="tex" style="opacity:1" viewBox="0 0 {W} {H}" preserveAspectRatio="none">{fib}</svg>'
+                f'<div class="frieze" style="top:48px">{frieze(r, W - 112)}</div><div class="frieze" style="top:{H - 64}px">{frieze(r, W - 112)}</div>')
+    if k in ("lubok", "oldrus"):
+        spots = "".join(f'<circle cx="{r.randint(0, W)}" cy="{r.randint(0, H)}" r="{r.randint(3, 22)}" fill="#8a6a3a" opacity="{r.uniform(.05, .16):.2f}"/>' for _ in range(26))
+        return (f'<svg class="tex" style="opacity:1" viewBox="0 0 {W} {H}">{spots}</svg><div class="wframe"></div>'
+                + zastavka(r, W - 144, 96, k == "lubok"))
     if k == "folio":
         return '<div class="frame"></div><div class="frame2"></div>'
     if k == "manuscript":
@@ -285,6 +425,11 @@ def cover_extra(k, r, t, s, W, H):
         return (f'<svg style="position:absolute;left:{W // 2 - 260}px;top:150px;filter:url(#brushf)" width="520" height="520" viewBox="0 0 400 400"><g fill="none" stroke="#1a1714" stroke-linecap="round">'
                 f'<path d="M200 40 A160 160 0 1 1 {r.randint(80, 100)} 85" stroke-width="30" opacity=".13"/><path d="M206 54 A146 146 0 1 1 104 95" stroke-width="8" opacity=".1"/></g></svg>'
                 f'<div class="hanko" style="right:{r.randint(90, 130)}px;top:{H - 360}px;transform:rotate({r.randint(-6, 6)}deg)">相場</div>')
+    if k == "papyrus" and seal:
+        return f'<div class="cart" style="left:{W // 2 - 125}px;top:{H - 330}px">{E(seal)}</div>'
+    if k in ("lubok", "oldrus") and seal:
+        z = zastavka(r, 220, 96, k == "lubok").replace('class="zast"', f'style="position:absolute;left:{W // 2 - 110}px;top:{H - 350}px"')
+        return z + (f'<div style="position:absolute;left:0;right:0;top:{H - 240}px;text-align:center;font-family:Ruslan;font-size:48px;color:{t["red"]}">{E(seal)}</div>')
     if k == "typewriter":
         return f'<div class="stamp" style="right:{r.randint(90, 140)}px;top:{H - 360}px;transform:rotate({r.randint(-14, -6)}deg)">АРХИВЪ{(" · " + E(seal)) if seal else ""}</div>'
     return ""
@@ -336,6 +481,17 @@ h1 .red{color:$red}
 .seal{position:absolute;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 25px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;
   font-family:Ruslan;color:rgba(255,225,200,.8);font-size:52px}
 .seal::after{content:"";position:absolute;inset:18px;border-radius:50%;border:3px dashed rgba(255,210,180,.35)}
+.fig{position:relative;margin:.5em auto 0;text-align:center}
+.plate{position:relative;display:inline-block;padding:14px;background:rgba(255,252,240,.35);box-shadow:inset 0 0 0 2px rgba(60,40,20,.35),0 0 0 6px rgba(60,40,20,.06)}
+.plate img{display:block;mix-blend-mode:multiply;filter:contrast(1.05) sepia(.25)}
+.plate svg.co{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);overflow:visible}
+.cl{position:absolute;font-family:$notef;color:$notec;font-size:40px;line-height:1.05;white-space:nowrap;transform:translate(-50%,-50%) rotate(-3deg);
+  text-shadow:0 0 6px rgba(255,250,235,.95),0 0 3px rgba(255,250,235,.95)}
+.figcap{font-family:$small;font-style:italic;font-size:.56em;line-height:1.3;margin-top:.5em;opacity:.85;text-align:center}
+.figtx{font-size:.8em;line-height:1.38;margin-top:.55em;text-align:left}
+.pts{margin-top:.4em} .pts div{position:relative;padding-left:1.25em;margin:.35em 0;line-height:1.38}
+.pts div::before{content:"↳";position:absolute;left:0;color:$red;font-family:Old}
+.ours{font-family:$small;font-style:italic;font-size:.5em;opacity:.7;text-align:right;margin-top:.8em}
 """).safe_substitute(faces=faces, lh=lh, hue=f"{hue:.1f}", notef=notef, notec=notec,
                      bx1=r.randint(60, 88), by1=r.randint(68, 92), bx2=r.randint(5, 28), by2=r.randint(76, 96),
                      **{kk: v for kk, v in t.items() if not isinstance(v, list) and kk != "LH"})
@@ -402,6 +558,40 @@ h1 .red{color:$red}
             if sk in SKETCH:
                 page_extra += (f'<svg class="sk" style="left:{W - max(PX, 95) - 245 + r.randint(-15, 15)}px;top:{H - reserve + r.randint(0, 15)}px" width="220" height="220" viewBox="0 0 260 260">'
                                + SKETCH[sk].replace("INK", t["ink"]).replace("RED", t["red"]) + "</svg>")
+        elif s["type"] == "figure":
+            # Реальный график/рисунок из книги как есть (скан, только обрезан по рамке рисунка). Пояснения — рукописные пометки Димы поверх.
+            img = os.path.abspath(s["img"])
+            maxh = H - PT - 215  # на слайде с графиком нет пометки/рисунка снизу — место под график больше
+            maxw, maxh_img = W - 2 * max(PX, 95) - 28, int(s.get("max_h", maxh - (300 if s.get("explain") else 175)))
+            cos, labels = [], []
+            for c in s.get("callouts", []):
+                x, y = float(c["x"]), float(c["y"])
+                lx, ly = x + float(c.get("dx", 0)), y + float(c.get("dy", -0.12))
+                cos.append(f'<line x1="{lx * 100:.1f}%" y1="{ly * 100:.1f}%" x2="{x * 100:.1f}%" y2="{y * 100:.1f}%" stroke="NOTE" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ah)"/>')
+                if c.get("circle"):
+                    cos.append(f'<ellipse cx="{x * 100:.1f}%" cy="{y * 100:.1f}%" rx="{float(c["circle"]) * 100:.1f}%" ry="{float(c["circle"]) * 70:.1f}%" fill="none" stroke="NOTE" stroke-width="3.5"/>')
+                labels.append(f'<div class="cl" style="left:{lx * 100:.1f}%;top:{ly * 100:.1f}%">{E(c["text"])}</div>')
+            co_svg = (f'<svg class="co"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+                      f'<path d="M0 0 L10 5 L0 10 z" fill="NOTE"/></marker></defs>{"".join(cos)}</svg>').replace("NOTE", notec)
+            body = (f'<div class="box" data-fit="{maxh}"><div class="num">{E(s.get("num", "ГРАФИК ИЗ КНИГИ"))}</div><div class="rule"></div>'
+                    f'<div class="fig"><div class="plate"><img src="file://{img}" style="max-width:{maxw}px;max-height:{maxh_img}px">{co_svg}'
+                    f'<div style="position:absolute;inset:14px">{"".join(labels)}</div></div></div>'
+                    f'<div class="figcap">{E(s.get("caption", ""))}</div>'
+                    + (f'<div class="figtx">{E(s["explain"])}</div>' if s.get("explain") else "") + '</div>')
+        elif s["type"] == "explain":
+            # Наше пояснение (не цитата): заголовок + пункты «↳», подпись «пояснение @dima_trader_scalper»
+            maxh = H - PT - reserve + 60
+            pts = "".join(f"<div>{E(x)}</div>" for x in s.get("points", []))
+            body = (f'<div class="box" data-fit="{maxh}"><div class="num">{E(s.get("num", "ЧТО ТУТ ПРОИСХОДИТ"))}</div><div class="rule"></div>'
+                    f'<div class="pts">{pts}</div><div class="ours">пояснение @dima_trader_scalper</div></div>')
+            if s.get("note"):
+                nx = PX + 10 if k != "ledger" else 170
+                page_extra += (f'<div class="note" data-fit="150" style="left:{nx}px;top:{H - reserve + r.randint(15, 35)}px;'
+                               f'width:{W - nx - 370}px;transform:rotate({r.uniform(-4.5, -1.5):.1f}deg)">{E(s["note"]).replace(chr(10), "<br>")}</div>')
+            sk = s.get("sketch", "none")
+            if sk in SKETCH:
+                page_extra += (f'<svg class="sk" style="left:{W - max(PX, 95) - 245 + r.randint(-15, 15)}px;top:{H - reserve + r.randint(0, 15)}px" width="220" height="220" viewBox="0 0 260 260">'
+                               + SKETCH[sk].replace("INK", t["ink"]).replace("RED", t["red"]) + "</svg>")
         elif s["type"] == "end":
             top = PT + 140
             maxh = H - top - 300
@@ -414,8 +604,13 @@ h1 .red{color:$red}
             page_extra += f'<div class="swipe">Листай дальше{ARROW}</div>'
         if s["type"] != "cover":
             page_extra += f'<div class="pg{" last" if i == n else ""}">{i} / {n}</div>'
+        paper_s = paper
+        if t.get("torn"):  # рваный лист: свой край на каждом слайде
+            poly = torn_poly(r, W, H)
+            paper_s = (f'<div class="tw"><div class="rim" style="clip-path:polygon({poly})"></div>'
+                       + paper.replace('<div class="paper">', f'<div class="paper" style="clip-path:polygon({poly})">', 1) + '</div>')
         out.append(f'<div class="slide" id="s{i}"><div class="glow"></div><svg class="gr" width="1080" height="1350"><rect width="100%" height="100%" filter="url(#grain)"/></svg>'
-                   f'<div class="page">{paper}<div class="ink">{ink_extra}{body}</div>{page_extra}{over}</div>'
+                   f'<div class="page">{paper_s}<div class="ink">{ink_extra}{body}</div>{page_extra}{over}</div>'
                    f'<div class="handle">@dima_trader_scalper</div></div>')
     page = f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body>{defs}{"".join(out)}</body></html>'
     return page, n
@@ -437,7 +632,9 @@ def render(cfg, outdir, sheet=True):
     bad = []
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1080, "height": 1350})
-        pg.goto("file://" + hp); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(700)
+        pg.goto("file://" + hp); pg.evaluate("document.fonts.ready")
+        pg.wait_for_function("Array.from(document.images).every(i => i.complete && i.naturalWidth > 0)", timeout=20000)
+        pg.wait_for_timeout(700)
         for f in pg.evaluate(FIT_JS):
             if not f["ok"] or f["fs"] < f["base"] * 0.74:
                 bad.append(f)
