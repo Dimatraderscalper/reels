@@ -131,6 +131,48 @@ def build(spec, words):
                              f'<path d="M70 0 L70 170" stroke="{acc}" stroke-width="26" stroke-linecap="round"/>'
                              f'<path d="M10 140 L70 220 L130 140" fill="none" stroke="{acc}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></g></svg>')
                 ev["arrow"] = arrow
+        elif t == "chart":
+            # График свечей: реальные данные (label: «BTC/USDT · 1H · Binance · дата») или СХЕМА (label: «схема»).
+            # candles: [[o,h,l,c],...]; reveal: [cue,cue] — свечи появляются по очереди; levels: [{y,text,at,color}]; marks: [{i,text,at,color,dir}]
+            cd = sc["candles"]; n = len(cd); CW, CH, PADL, PADT, PADB = 860, 720, 24, 70, 40
+            lo = min(c[2] for c in cd + [[0, 0, min([l["y"] for l in sc.get("levels", [])] or [cd[0][2]]), 0]])
+            hi = max(c[1] for c in cd + [[0, max([l["y"] for l in sc.get("levels", [])] or [cd[0][1]]), 0, 0]])
+            pad = (hi - lo) * .08 or 1; lo -= pad; hi += pad
+            Y = lambda v: PADT + (CH - PADT - PADB) * (hi - v) / (hi - lo)
+            step = (CW - PADL * 2) / n; bw = max(4, step * .62)
+            g = [f'<line x1="0" x2="{CW}" y1="{PADT + k * (CH - PADT - PADB) / 5:.0f}" y2="{PADT + k * (CH - PADT - PADB) / 5:.0f}" stroke="#ffffff14" stroke-width="2"/>' for k in range(6)]
+            cs_ = []
+            for j, (o, h_, l_, c) in enumerate(cd):
+                x = PADL + step * j + step / 2; up = c >= o; colr = "#22c55e" if up else "#ef4444"
+                y1, y2 = Y(max(o, c)), Y(min(o, c))
+                cs_.append(f'<g id="{sid}c{j}" style="opacity:0"><line x1="{x:.1f}" x2="{x:.1f}" y1="{Y(h_):.1f}" y2="{Y(l_):.1f}" stroke="{colr}" stroke-width="3"/>'
+                           f'<rect x="{x - bw / 2:.1f}" y="{y1:.1f}" width="{bw:.1f}" height="{max(3, y2 - y1):.1f}" fill="{colr}" rx="2"/></g>')
+            lv, lv_ev = [], []
+            for j, L in enumerate(sc.get("levels", [])):
+                yy = Y(L["y"]); cc = col(L.get("color"), "#ffd400")
+                lv.append(f'<g id="{sid}l{j}" style="opacity:0"><line id="{sid}ll{j}" x1="0" x2="{CW}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{cc}" stroke-width="5" stroke-dasharray="18 12"/>'
+                          f'<text x="{CW - 16}" y="{yy - 14:.1f}" text-anchor="end" font-size="34" font-weight="900" fill="{cc}">{H.escape(L.get("text", ""))}</text></g>')
+                lv_ev.append(cue(L.get("at"), a + .6 + .4 * j))
+            mk, mk_ev = [], []
+            for j, M in enumerate(sc.get("marks", [])):
+                i_ = max(0, min(n - 1, int(M["i"]))); x = PADL + step * i_ + step / 2; o, h_, l_, c = cd[i_]; cc = col(M.get("color"), "#ffd400")
+                down = M.get("dir", "down") == "down"  # стрелка сверху вниз к свече (над хаем) или снизу вверх (под лоу)
+                ty = Y(h_) - 24 if down else Y(l_) + 24; ly = ty - 150 if down else ty + 150
+                ly = max(PADT + 40, min(CH - 20, ly))
+                ax = max(150, min(CW - 150, x))
+                tip = (f'{x - 16:.1f},{ty - 22:.1f} {x + 16:.1f},{ty - 22:.1f} {x:.1f},{ty:.1f}' if down else f'{x - 16:.1f},{ty + 22:.1f} {x + 16:.1f},{ty + 22:.1f} {x:.1f},{ty:.1f}')
+                mk.append(f'<g id="{sid}m{j}" style="opacity:0"><line x1="{x:.1f}" y1="{ly + (34 if down else -50):.1f}" x2="{x:.1f}" y2="{ty + (-18 if down else 18):.1f}" stroke="{cc}" stroke-width="7"/>'
+                          f'<polygon points="{tip}" fill="{cc}"/>'
+                          f'<text x="{ax:.1f}" y="{ly + (16 if down else 0):.1f}" text-anchor="middle" font-size="38" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="8" paint-order="stroke">{H.escape(M["text"])}</text></g>')
+                mk_ev.append(cue(M.get("at"), a + 1 + .5 * j))
+            r0, r1 = sc.get("reveal", [None, None]) if isinstance(sc.get("reveal"), list) else (None, None)
+            ra = cue(r0, a + .1); rb = cue(r1, ra + 1.4)
+            ev.update(n=n, ra=ra, rb=max(rb, ra + .4), lv=lv_ev, mk=mk_ev)
+            lab = sc.get("label", "схема")
+            parts.append(f'<div id="{sid}" class="abs card chart"><div class="ct">{sc.get("title", "")}</div>'
+                         f'<div class="cl{" sch" if "схема" in lab.lower() else ""}">{H.escape(lab)}</div>'
+                         f'<svg width="{CW}" height="{CH}" viewBox="0 0 {CW} {CH}" style="display:block;margin:8px auto 0;font-family:Inter,DejaVu Sans,sans-serif">'
+                         f'{"".join(g)}{"".join(cs_)}{"".join(lv)}{"".join(mk)}</svg></div>')
         elif t == "headline":
             parts.append(f'<div id="{sid}" class="abs card hd" style="--acc:{acc}"><div class="lab" style="color:{acc}">{sc.get("label","")}</div>'
                          f'<div class="h">{sc["text"]}</div><div class="note">{sc.get("note","")}</div></div>')
@@ -151,7 +193,10 @@ def build(spec, words):
                 f'<div class="hl">{hl}</div><div class="sub">{cover.get("sub","")}</div>'
                 '<div class="cols"><div class="col"><div class="ln"></div><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln"></div></div>'
                 '<div class="col"><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln"></div></div></div>')
-    T = dict(tear=tear, cover_stamp=cover_stamp, end=end_at, total=TOTAL, scenes=js_sc)
+    loud = cover.get("style") == "loud"   # обложка «громкие слова» (топ-ролики): крупный текст с первого кадра
+    loud_html = (f'<div id="loud" class="abs"><div class="l">{cover.get("headline", "")}</div>'
+                 + (f'<div class="s">{cover["sub"]}</div>' if cover.get("sub") else "") + '</div>')
+    T = dict(tear=tear, cover_stamp=cover_stamp, end=end_at, total=TOTAL, scenes=js_sc, loud=loud)
     PREVIEW = os.environ.get("PREVIEW")
     bg = "background:linear-gradient(160deg,#2b3646,#0f141c);" if PREVIEW else "background:transparent;"
     page = f"""<!doctype html><html><head><meta charset="utf-8"><style>
@@ -189,6 +234,12 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 .big .p{{font-size:150px;font-weight:900;letter-spacing:-3px;white-space:nowrap}} .big .s{{font-size:40px;font-weight:800;margin-top:6px}}
 .arrow{{left:470px;top:1000px;opacity:0}}
 .hd{{top:400px;padding:46px 52px}} .hd .h{{font-size:{spec.get('headline_size',92)}px;font-weight:900;line-height:1.05;margin-top:10px}} .hd .h b{{color:var(--acc)}}
+.chart{{top:250px;padding:28px 40px 30px;background:rgba(11,18,32,.96);color:#fff}} .chart .ct{{font-size:50px;font-weight:900;line-height:1.08}}
+.chart .cl{{display:inline-block;margin-top:12px;font-size:26px;font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.08);padding:6px 14px;border-radius:10px}} .chart .cl.sch{{color:#111;background:#ffd400}}
+#loud{{left:60px;top:330px;width:960px;opacity:1;text-align:center}}
+#loud .l{{font-size:{cover.get("loud_size",116)}px;font-weight:900;line-height:1.02;color:#fff;text-transform:uppercase;letter-spacing:-1px;
+  text-shadow:0 6px 0 #000,0 0 30px rgba(0,0,0,.85),4px 4px 0 #000,-4px -4px 0 #000,4px -4px 0 #000,-4px 4px 0 #000}}
+#loud .l b{{color:#ffd400}} #loud .s{{margin-top:34px;font-size:46px;font-weight:800;color:#fff;background:#e11d48;display:inline-block;padding:12px 26px;border-radius:16px}}
 #end{{left:0;top:0;width:{W}px;height:{HGT}px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:380px;box-sizing:border-box;background:rgba(10,12,18,.6);opacity:0}}
 #end .a{{font-size:{spec.get("end",{}).get("size",80)}px;font-weight:900;color:#fff;letter-spacing:1px;text-align:center;line-height:1.08;padding:0 80px}} #end .b{{font-size:46px;font-weight:800;color:#ffd400;margin-top:26px;text-align:center;padding:0 80px}}
 #cap{{left:60px;top:1440px;width:960px;height:300px}}
@@ -200,7 +251,7 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 #ainote{{left:60px;top:1840px;font-size:21px;font-weight:600;color:rgba(255,255,255,.6);text-shadow:0 1px 4px #000}}
 </style></head><body>
 <div id="top" class="abs"><div class="pill">{spec.get("tag","НОВОСТИ КРИПТЫ")}</div><div class="pill2">{spec.get("date","")}</div></div>
-<div id="paper" class="abs"><div class="half" id="hl1"><div class="in">{paper_in}</div></div><div class="half" id="hl2"><div class="in">{paper_in}</div></div></div>
+{loud_html if loud else f'<div id="paper" class="abs"><div class="half" id="hl1"><div class="in">{paper_in}</div></div><div class="half" id="hl2"><div class="in">{paper_in}</div></div></div>'}
 {f'<div id="cst" class="abs stamp {cst.get("style","red")}">{cst["text"]}</div>' if cst else ''}
 {''.join(parts)}
 <div id="end" class="abs"><div class="a">{spec.get("end",{}).get("text","А ВЫ ЗНАЕТЕ?")}</div><div class="b">{spec.get("end",{}).get("sub","Пишите своё мнение в комментариях")}</div></div>
@@ -229,16 +280,22 @@ function stamp(el,at,until,rot){{ const t=window._t, q=cl((t-at)/.22);
 function fmt(v,s){{ let x=v.toFixed(s.dec), [i,f]=x.split('.'); i=i.replace(/\\B(?=(\\d{{3}})+(?!\\d))/g,s.th); return s.pre+i+(f?','+f:'')+s.suf; }}
 const S=[...document.querySelectorAll('.sent')].map(s=>({{s,s0:+s.dataset.s0,s1:+s.dataset.s1,w:[...s.querySelectorAll('.w')].map(w=>({{w,t:+w.dataset.s}}))}}));
 window.setT=(t)=>{{ layout(); window._t=t;
+  if(T.loud){{ const L=$('loud'), q=cl(t/.3), out=cl((t-T.tear)/.3);
+    L.style.opacity=1-out; L.style.transform=`scale(${{1.12-.12*e3(q)+.25*out}}) rotate(${{Math.sin(t*2)*0.6}}deg)`; }}
   const fl=Math.sin(t*1.6)*4, tp=cl((t-T.tear)/.45), h1=$('hl1'), h2=$('hl2');
+  if(h1){{
   h1.style.clipPath='polygon(0 0,52% 0,47% 22%,53% 41%,46% 63%,52% 81%,48% 100%,0 100%)';
   h2.style.clipPath='polygon(52% 0,100% 0,100% 100%,48% 100%,52% 81%,46% 63%,53% 41%,47% 22%)';
   h1.style.transform=`translate(${{-tp*520}}px,${{fl+tp*tp*260}}px) rotate(${{-2-tp*24}}deg)`;
   h2.style.transform=`translate(${{tp*520}}px,${{fl+tp*tp*300}}px) rotate(${{-2+tp*22}}deg)`;
-  $('paper').style.opacity=1-cl((t-T.tear-.3)/.2);
+  $('paper').style.opacity=1-cl((t-T.tear-.3)/.2); }}
   if(cs){{ stamp(cs,T.cover_stamp,T.tear+.1,-12);
-    const sh=(t>=T.cover_stamp+.2&&t<T.cover_stamp+.45)?Math.sin(t*90)*10*(1-(t-T.cover_stamp-.2)/.25):0; $('paper').style.marginLeft=sh+'px'; }}
+    const sh=(t>=T.cover_stamp+.2&&t<T.cover_stamp+.45)?Math.sin(t*90)*10*(1-(t-T.cover_stamp-.2)/.25):0; const pp=$('paper')||$('loud'); pp.style.marginLeft=sh+'px'; }}
   for(const s of T.scenes){{ const el=$(s.id); show(el,s.a+(s===T.scenes[0]?.15:-.05),s.b-.12);
     if(s.type=='counter'){{ const p=e3(cl((t-s.ca)/Math.max(.6,s.cb-s.ca))); $(s.id+'n').textContent=fmt(s.v0+(s.v1-s.v0)*p,s); }}
+    if(s.type=='chart'){{ for(let j=0;j<s.n;j++){{ const tj=s.ra+(s.rb-s.ra)*j/Math.max(1,s.n-1); $(s.id+'c'+j).style.opacity=cl((t-tj)/.12); }}
+      s.lv.forEach((a,j)=>{{ const p=cl((t-a)/.45); $(s.id+'l'+j).style.opacity=p>0?1:0; $(s.id+'ll'+j).setAttribute('x2',860*e3(p)); }});
+      s.mk.forEach((a,j)=>{{ const g=$(s.id+'m'+j), p=cl((t-a)/.3); g.style.opacity=p; g.style.transform=`translateY(${{(1-e3(p))*-40}}px)`; }}); }}
     if(s.type=='bars') s.bars.forEach((b,j)=>{{ $(s.id+'b'+j).style.width=(b.w*e3(cl((t-b.t)/.6)))+'%'; }});
     if(s.type=='rows') s.rows.forEach((a,j)=>{{ const r=$(s.id+'r'+j), p=cl((t-a)/.35); r.style.opacity=p; r.style.transform=`translateX(${{(1-e3(p))*160}}px)`; }});
     if(s.arrow){{ const ar=$(s.id+'a'), ap=cl((t-s.a-.2)/.4); ar.style.opacity=(t>s.a&&t<s.b)?1:0; const d=s.arrow=='down'?1:-1;
