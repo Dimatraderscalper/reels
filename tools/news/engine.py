@@ -18,6 +18,7 @@ words.json — список {"w": слово, "s": начало, "e": конец
 import json, os, sys, math, asyncio, shutil, subprocess, re, html as H
 
 W, HGT, FPS = 1080, 1920, 30
+SPLIT_Y = 1190  # граница «графика сверху / Дима снизу» (layout: split)
 OFFSET, TAIL = 0.25, 0.9
 
 def norm(s): return re.sub(r"[^а-яёa-z0-9]", "", s.lower())
@@ -393,7 +394,16 @@ body.endy #end{{background:#ffcc00}} body.endy #end .a{{color:#111}} body.endy #
 #loud.box{{background:rgba(10,12,18,.92);border:6px solid #ffcc00;border-radius:36px;padding:44px 40px;box-sizing:border-box}} #loud.box .l{{text-shadow:none}}
 .nfa{{position:absolute;left:0;right:0;top:1880px;text-align:center;font-size:20px;color:rgba(255,255,255,.55)}}
 #ainote{{left:60px;top:1840px;font-size:21px;font-weight:600;color:rgba(255,255,255,.6);text-shadow:0 1px 4px #000}}
-</style></head><body class="{" ".join(c for c, on in (("cappill", spec.get("cap_style") == "pill"), ("endy", spec.get("end", {}).get("style") == "yellow")) if on)}">
+/* «split» (Дима 03.12: «я снизу, а ты видео сверху»): графика в верхней части, внизу его аватар (render.py: plan.avatar) */
+#seam{{display:none}}
+body.split #seam{{display:block;left:0;top:{SPLIT_Y - 4}px;width:{W}px;height:8px;background:#ffcc00;box-shadow:0 0 18px rgba(0,0,0,.6)}}
+body.split .chart{{top:135px}} body.split .hat{{top:170px}} body.split #paper{{top:200px}} body.split #loud{{top:230px}} body.split #cst{{top:780px}}
+body.split .arrow{{top:820px}} body.split .slam{{top:760px}}
+body.split #end{{height:{SPLIT_Y}px;padding-bottom:0}}
+body.split #cap{{top:1037px;height:150px}} body.split .sent{{font-size:52px}} body.cappill.split .sent{{font-size:48px;padding:10px 26px}}
+body.split #src{{top:1835px;font-size:22px}} body.split #handle{{top:{SPLIT_Y + 24}px;font-size:28px}} body.split #ainote{{top:1872px}}
+</style></head><body class="{" ".join(c for c, on in (("cappill", spec.get("cap_style") == "pill"), ("endy", spec.get("end", {}).get("style") == "yellow"), ("split", spec.get("layout") == "split")) if on)}">
+<div id="seam" class="abs"></div>
 <div id="top" class="abs"><div class="pill">{spec.get("tag","НОВОСТИ КРИПТЫ")}</div><div class="pill2">{spec.get("date","")}</div></div>
 {loud_html if loud else f'<div id="paper" class="abs"><div class="half" id="hl1"><div class="in">{paper_in}</div></div><div class="half" id="hl2"><div class="in">{paper_in}</div></div></div>'}
 {f'<div id="cst" class="abs stamp {cst.get("style","red")}">{cst["text"]}</div>' if cst else ''}

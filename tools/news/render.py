@@ -10,8 +10,12 @@ plan.json = {
   "total": 46.21,
   "scenes": [{"src": "clip1.mp4", "dur": 5.0, "from": 0}, ...],   # локальные файлы или https-ссылки (videos.pexels.com)
   "dim": "out/dim.png", "overlay": "out/overlay.webm",
-  "voice": "tts.mp3", "voice_offset": 0.25, "bed": "bed.mp3"
+  "voice": "tts.mp3", "voice_offset": 0.25, "bed": "bed.mp3",
+  "avatar": {"src": "avatar.mp4", "y": 1190, "focus": 0.35}   # необязательно: Дима снизу (spec "layout": "split")
 }
+avatar — его клип с перерисованным под голос ртом (ElevenLabs sync-lipsync-v3 / heygen-avatar6); звук аватара НЕ берём,
+голос только tts.mp3 как есть. Аватар стартует вместе с голосом (voice_offset), первый/последний кадр держатся.
+focus — где лицо по вертикали (0 — верх кадра, 1 — низ) при обрезке в полосу 1080×(1920−y).
 """
 import json, os, subprocess, sys, tempfile, urllib.request
 
@@ -54,8 +58,16 @@ def main(plan_p, out_p):
           f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay={ms}:all=1[va];"
           f"[4:a]aformat=sample_rates=44100:channel_layouts=stereo[ba];"
           f"[va][ba]amix=inputs=2:normalize=0:duration=longest[a]")
+    av = plan.get("avatar"); extra = []
+    if av:  # полоса снизу: его аватар поверх фона и затемнения, под графикой
+        ay = int(av.get("y", 1190)); ah = 1920 - ay; foc = float(av.get("focus", .35))
+        fc = (f"[0:v][1:v]overlay=0:0[b0];"
+              f"[5:v]scale=1080:{ah}:force_original_aspect_ratio=increase,crop=1080:{ah}:(iw-1080)/2:(ih-{ah})*{foc},fps=30,setsar=1,"
+              f"tpad=start_mode=clone:start_duration={off:.3f}:stop_mode=clone:stop_duration={total:.3f},trim=duration={total:.3f},setpts=PTS-STARTPTS[av];"
+              f"[b0][av]overlay=0:{ay}[b];" + fc.split("[b];", 1)[1])
+        extra = ["-i", P(av["src"])]
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", broll, "-loop", "1", "-i", P(plan["dim"]),
-         "-c:v", "libvpx-vp9", "-i", P(plan["overlay"]), "-i", P(plan["voice"]), "-i", P(plan["bed"]),
+         "-c:v", "libvpx-vp9", "-i", P(plan["overlay"]), "-i", P(plan["voice"]), "-i", P(plan["bed"]), *extra,
          "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
          "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-movflags", "+faststart", out_p])
