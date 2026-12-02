@@ -135,8 +135,12 @@ def build(spec, words):
             # График свечей: реальные данные (label: «BTC/USDT · 1H · Binance · дата») или СХЕМА (label: «схема»).
             # candles: [[o,h,l,c],...]; reveal: [cue,cue] — свечи появляются по очереди; levels: [{y,text,at,color}]; marks: [{i,text,at,color,dir}]
             cd = sc["candles"]; n = len(cd); CW, CH, PADL, PADT, PADB = 860, 720, 24, 70, 40
-            lo = min(c[2] for c in cd + [[0, 0, min([l["y"] for l in sc.get("levels", [])] or [cd[0][2]]), 0]])
-            hi = max(c[1] for c in cd + [[0, max([l["y"] for l in sc.get("levels", [])] or [cd[0][1]]), 0, 0]])
+            extra = [l["y"] for l in sc.get("levels", [])] + [v for Z in sc.get("zones", []) for v in (Z["y0"], Z["y1"])]
+            extra += [C["y"] for C in sc.get("circles", [])] + [v for P in sc.get("paths", []) for _, v in P["pts"]]
+            if sc.get("potential"): extra += [sc["potential"]["from"], sc["potential"]["to"]]
+            if sc.get("glass"): extra.append(sc["glass"]["y"])
+            if sc.get("loupe"): extra.append(sc["loupe"]["y"])
+            lo = min([c[2] for c in cd] + extra); hi = max([c[1] for c in cd] + extra)
             pad = (hi - lo) * .08 or 1; lo -= pad; hi += pad
             Y = lambda v: PADT + (CH - PADT - PADB) * (hi - v) / (hi - lo)
             step = (CW - PADL * 2) / n; bw = max(4, step * .62)
@@ -173,14 +177,131 @@ def build(spec, words):
                           f'<polygon points="{tip}" fill="{cc}"/>'
                           f'<text x="{ax:.1f}" y="{ly + (16 if down else 0):.1f}" text-anchor="middle" font-size="38" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="8" paint-order="stroke">{H.escape(M["text"])}</text></g>')
                 mk_ev.append(cue(M.get("at"), a + 1 + .5 * j))
+            X = lambda i: PADL + step * float(i) + step / 2
+            fx = []  # эффекты (Дима 03.12: «увеличивай, уменьшай, приближай, выделяй, показывай стрелками, потенциалы… шляпу, пробития… миксуй»)
+            # зоны-выделения (маркер/мигающий прямоугольник)
+            zn_ev = []
+            for j, Z in enumerate(sc.get("zones", [])):
+                x0, x1 = X(Z["i0"]) - step / 2, X(Z["i1"]) + step / 2; ya, yb = Y(max(Z["y0"], Z["y1"])), Y(min(Z["y0"], Z["y1"]))
+                cc = col(Z.get("color"), "#ffd400")
+                fx.append(f'<g id="{sid}z{j}" style="opacity:0"><rect id="{sid}zr{j}" x="{x0:.1f}" y="{ya:.1f}" width="{x1 - x0:.1f}" height="{max(8, yb - ya):.1f}" fill="{cc}" fill-opacity=".18" stroke="{cc}" stroke-width="5" rx="6"/>'
+                          f'<text id="{sid}zt{j}" x="{min(x0 + 10, (CW - 130 if real else CW - PADL) - 32 * .6 * len(Z.get("text", "") + (" · " + Z.get("close_text", "ЗАКРЫТ") if Z.get("close_at") else ""))):.1f}" y="{ya - 14:.1f}" font-size="32" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="7" paint-order="stroke">{H.escape(Z.get("text", ""))}</text></g>')
+                zn_ev.append({"t": cue(Z.get("at"), a + 1), "blink": bool(Z.get("blink", True)),
+                              "c": cue(Z.get("close_at")) if Z.get("close_at") else None, "ct": Z.get("close_text", "ЗАКРЫТ")})
+            # цели: пунктир + красная плашка «ЦЕЛЬ 1 · 73 300»; hit — зелёная «✓ ОТРАБОТАНО»
+            tg_ev = []
+            for j, Tg in enumerate(sc.get("targets", [])):
+                yy = Y(Tg["y"]); xe = CW - 120 if real else CW - PADL
+                lab = Tg.get("text", f"ЦЕЛЬ {j + 1}") + (f" · {Tg['y']:,.0f}".replace(",", " ") if real and Tg.get("show_price", True) else "")
+                wl = 27 * len(lab) * .62 + 30
+                fx.append(f'<g id="{sid}t{j}" style="opacity:0"><line x1="{PADL}" x2="{xe}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="#ef4444" stroke-width="3" stroke-dasharray="12 10"/>'
+                          f'<rect id="{sid}tr{j}" x="{xe - wl:.1f}" y="{yy - 23:.1f}" width="{wl:.0f}" height="46" rx="10" fill="#ef4444"/>'
+                          f'<text id="{sid}tt{j}" x="{xe - wl + 14:.1f}" y="{yy + 10:.1f}" font-size="27" font-weight="900" fill="#fff">{H.escape(lab)}</text></g>')
+                tg_ev.append({"t": cue(Tg.get("at"), a + 1 + .3 * j), "h": cue(Tg.get("hit")) if Tg.get("hit") else None, "ht": Tg.get("hit_text", "✓ ОТРАБОТАНО")})
+            # обводка маркером (рисуется)
+            ci_ev = []
+            for j, C in enumerate(sc.get("circles", [])):
+                cc = col(C.get("color"), "#ffd400"); rx = float(C.get("r", 1.4)) * step + 18; ry = rx * .8
+                fx.append(f'<ellipse id="{sid}o{j}" class="draw" cx="{X(C["i"]):.1f}" cy="{Y(C["y"]):.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="none" stroke="{cc}" stroke-width="7" stroke-linecap="round" transform="rotate(-8 {X(C["i"]):.1f} {Y(C["y"]):.1f})"/>')
+                ci_ev.append(cue(C.get("at"), a + 1))
+            # пунктирный путь к цели (стрелкой)
+            pa_ev = []
+            for j, P in enumerate(sc.get("paths", [])):
+                pts = [(X(i_), Y(v)) for i_, v in P["pts"]]; cc = col(P.get("color"), "#ef4444")
+                d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+                if P.get("smooth") and len(pts) > 2:  # плавная дуга маркером (Catmull-Rom → Безье), как его «чаша/ручка»
+                    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+                    for k_ in range(len(pts) - 1):
+                        p0 = pts[max(0, k_ - 1)]; p1 = pts[k_]; p2 = pts[k_ + 1]; p3 = pts[min(len(pts) - 1, k_ + 2)]
+                        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6); c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+                        d += f" C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+                (x1_, y1_), (x2_, y2_) = pts[-2], pts[-1]; ang = math.atan2(y2_ - y1_, x2_ - x1_)
+                tip = " ".join(f"{x2_ + 30 * math.cos(ang + da):.1f},{y2_ + 30 * math.sin(ang + da):.1f}" for da in (math.pi * .85, 0, -math.pi * .85))
+                fx.append(f'<g id="{sid}p{j}"><path id="{sid}pp{j}" class="draw" d="{d}" fill="none" stroke="{cc}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+                          f'<polygon id="{sid}pt{j}" points="{tip}" fill="{cc}" style="opacity:0"/>'
+                          + (f'<text id="{sid}px{j}" x="{min(CW - 120, x2_):.1f}" y="{y2_ + (50 if y2_ > y1_ else -26):.1f}" text-anchor="middle" font-size="40" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="8" paint-order="stroke" style="opacity:0">{H.escape(P["text"])}</text>' if P.get("text") else "") + '</g>')
+                pa_ev.append({"t": cue(P.get("at"), a + 1), "dash": bool(P.get("dashed", not P.get("smooth")))})
+            # потенциал 25/50/75/100% (линейка + плашки); проценты движения — честная арифметика по реальным ценам
+            po_ev = None
+            PT_ = sc.get("potential")
+            if PT_:
+                y0v, y1v = float(PT_["from"]), float(PT_["to"]); xr = X(PT_.get("i", n - 1)) + 24; cc = col(PT_.get("color"), "#22c55e")
+                fx.append(f'<line id="{sid}ru" x1="{xr:.1f}" x2="{xr:.1f}" y1="{Y(y0v):.1f}" y2="{Y(y0v):.1f}" stroke="{cc}" stroke-width="6"/>')
+                for k_, q in enumerate((.25, .5, .75, 1.0)):
+                    v = y0v + (y1v - y0v) * q; yy = Y(v)
+                    lab = f"{int(q * 100)}%" + (f" · {v:,.0f}".replace(",", " ") if real and PT_.get("show_price", True) else "")
+                    fx.append(f'<g id="{sid}q{k_}" style="opacity:0"><line x1="{PADL:.0f}" x2="{xr:.1f}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{cc}" stroke-width="3" stroke-dasharray="10 10" stroke-opacity=".8"/>'
+                              f'<rect x="{(xr + 8 if xr < CW * .55 else xr - 14 - (30 * len(lab) * .6 + 24)):.1f}" y="{yy - 24:.1f}" width="{30 * len(lab) * .6 + 24:.0f}" height="46" rx="10" fill="{cc}"/>'
+                              f'<text x="{(xr + 20 if xr < CW * .55 else xr - 2 - (30 * len(lab) * .6 + 24)):.1f}" y="{yy + 11:.1f}" font-size="30" font-weight="900" fill="#0b1220">{H.escape(lab)}</text></g>')
+                pct = (y1v - y0v) / y0v * 100 if real and y0v else None  # честная арифметика по реальным ценам
+                po_ev = {"t": cue(PT_.get("at"), a + 1), "y0": Y(y0v), "y1": Y(y1v), "pct": pct}
+                if pct is not None and PT_.get("show_pct", True):
+                    ptxt = ("+" if pct > 0 else "") + f"{pct:.1f}".replace(".", ",") + "%"
+                    fx.append(f'<text id="{sid}rp" x="{xr:.1f}" y="{min(Y(y0v), Y(y1v)) - 22:.1f}" text-anchor="{"start" if xr < CW * .55 else "end"}" font-size="44" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="9" paint-order="stroke" style="opacity:0">{ptxt}</text>')
+            # «Стекло»: уровень-полка, на пробое разбивается
+            gl_ev = None
+            GL = sc.get("glass")
+            if GL:
+                yy = Y(GL["y"]); x0g, x1g = PADL, (CW - 120 if real else CW - PADL)
+                rnd = __import__("random").Random(int(GL["y"] * 7) % 997)
+                shards = []
+                for k_ in range(16):
+                    sx = x0g + (x1g - x0g) * (k_ + rnd.random()) / 16; w_ = rnd.uniform(18, 46)
+                    pts_ = f"{sx:.1f},{yy - 10:.1f} {sx + w_:.1f},{yy - 6:.1f} {sx + w_ * .6:.1f},{yy + 12:.1f}"
+                    shards.append({"id": f"{sid}g{k_}", "dx": rnd.uniform(-160, 160), "dy": rnd.uniform(-220, 260), "r": rnd.uniform(-220, 220)})
+                    fx.append(f'<polygon id="{sid}g{k_}" points="{pts_}" fill="#dbeafe" fill-opacity=".85" stroke="#fff" stroke-width="2" style="opacity:0;transform-box:fill-box;transform-origin:center"/>')
+                fx.append(f'<g id="{sid}gs" style="opacity:0"><rect x="{x0g}" y="{yy - 11:.1f}" width="{x1g - x0g}" height="22" rx="6" fill="#bfdbfe" fill-opacity=".45" stroke="#e0f2fe" stroke-width="3"/>'
+                          f'<rect x="{x0g + 6}" y="{yy - 8:.1f}" width="{(x1g - x0g) * .7:.0f}" height="5" rx="2" fill="#fff" fill-opacity=".8"/>'
+                          f'<text x="{x0g + 8}" y="{yy - 22:.1f}" font-size="32" font-weight="900" fill="#e0f2fe" stroke="#0b1220" stroke-width="7" paint-order="stroke">{H.escape(GL.get("text", "уровень"))}</text></g>')
+                gl_ev = {"t": cue(GL.get("at"), a + .6), "b": cue(GL.get("break"), a + 2), "sh": shards}
+            # камера: приближение/отдаление к свече i и цене y (s — масштаб, 1 = общий план)
+            zm_ev = []
+            for Zm in sc.get("zoom", []):
+                s_ = float(Zm.get("s", 1.8))
+                zx = X(Zm["i"]) if "i" in Zm else CW / 2; zy = Y(Zm["y"]) if "y" in Zm else CH / 2
+                if s_ <= 1.001: zx, zy = CW / 2, CH / 2
+                zm_ev.append({"t": cue(Zm.get("at"), a + 1), "cx": zx, "cy": zy, "s": s_})
+            # «Лупа»: стекло ×2 подъезжает к ключевому месту
+            lp_ev, lp_svg = None, ""
+            LP = sc.get("loupe")
+            if LP:
+                tx, ty = X(LP["i"]), Y(LP["y"]); R_ = 150
+                lp_ev = {"t": cue(LP.get("at"), a + 1), "u": cue(LP.get("until"), a + 3.5), "tx": tx, "ty": ty, "z": float(LP.get("zoom", 2.2))}
+                lp_svg = (f'<defs><clipPath id="{sid}lc"><circle id="{sid}lcc" cx="-500" cy="-500" r="{R_}"/></clipPath></defs>'
+                          f'<g id="{sid}lp" style="opacity:0"><g clip-path="url(#{sid}lc)"><rect x="-2000" y="-2000" width="5000" height="5000" fill="#0b1220"/>'
+                          f'<use id="{sid}lu" href="#{sid}plot"/></g>'
+                          f'<circle id="{sid}lr" cx="-500" cy="-500" r="{R_}" fill="none" stroke="#fff" stroke-width="10"/>'
+                          f'<line id="{sid}lh" x1="0" y1="0" x2="0" y2="0" stroke="#fff" stroke-width="16" stroke-linecap="round"/>'
+                          f'<text id="{sid}lt" x="0" y="0" text-anchor="middle" font-size="36" font-weight="900" fill="#ffd400" stroke="#0b1220" stroke-width="8" paint-order="stroke">{H.escape(LP.get("text", ""))}</text></g>')
             r0, r1 = sc.get("reveal", [None, None]) if isinstance(sc.get("reveal"), list) else (None, None)
             ra = cue(r0, a + .1); rb = cue(r1, ra + 1.4)
-            ev.update(n=n, ra=ra, rb=max(rb, ra + .4), lv=lv_ev, mk=mk_ev)
+            ev.update(tg=tg_ev, n=n, ra=ra, rb=max(rb, ra + .4), lv=lv_ev, mk=mk_ev, zn=zn_ev, ci=ci_ev, pa=pa_ev, po=po_ev, gl=gl_ev, zm=zm_ev, lp=lp_ev, CW=CW, CH=CH)
             lab = sc.get("label", "схема")
-            parts.append(f'<div id="{sid}" class="abs card chart"><div class="ct">{sc.get("title", "")}</div>'
+            hd = sc.get("header")  # {"ticker": "BTCUSDT", "tf": "1Ч", "price": "59 410", "chg": "−2,44%"} — только реальные данные
+            hd_html = ""
+            if hd:
+                up = not str(hd.get("chg", "")).strip().startswith(("-", "−"))
+                hd_html = (f'<div class="chd"><span class="tk">{H.escape(hd.get("ticker", ""))}</span><span class="tf">{H.escape(hd.get("tf", ""))}</span>'
+                           f'<span class="pr" style="color:{"#22c55e" if up else "#ef4444"}">{H.escape(hd.get("price", ""))}</span>'
+                           f'<span class="pc" style="color:{"#22c55e" if up else "#ef4444"}">{H.escape(hd.get("chg", ""))}</span></div>')
+            parts.append(f'<div id="{sid}" class="abs card chart">{hd_html}<div class="ct">{sc.get("title", "")}</div>'
                          f'<div class="cl{" sch" if "схема" in lab.lower() else ""}">{H.escape(lab)}</div>'
                          f'<svg width="{CW}" height="{CH}" viewBox="0 0 {CW} {CH}" style="display:block;margin:8px auto 0;font-family:Inter,DejaVu Sans,sans-serif">'
-                         f'{"".join(g)}{"".join(cs_)}{"".join(lv)}{"".join(mk)}</svg></div>')
+                         f'<g id="{sid}cam"><g id="{sid}plot">{"".join(g)}{"".join(cs_)}{"".join(lv)}{"".join(fx)}{"".join(mk)}</g></g>'
+                         f'{lp_svg}</svg></div>')
+        elif t == "hat":
+            rr = []
+            for j, r in enumerate(sc["rows"]):
+                rr.append(f'<div class="row" id="{sid}r{j}"><span>{r["k"]}</span><span class="v" style="color:{col(r.get("color"), "#111")}">{r["v"]}</span></div>')
+            ev["rows"] = [cue(r.get("at"), a + .25 + .3 * j) for j, r in enumerate(sc["rows"])]
+            sp = ""
+            if sc.get("spark"):
+                v = sc["spark"]; mn, mx = min(v), max(v); rng = (mx - mn) or 1
+                pts = " ".join(f"{20 + 800 * k / (len(v) - 1):.1f},{150 - 120 * (x - mn) / rng:.1f}" for k, x in enumerate(v))
+                cc = "#16a34a" if v[-1] >= v[0] else "#e11d48"
+                sp = f'<svg width="840" height="170" style="display:block;margin-top:14px"><polyline points="{pts}" fill="none" stroke="{cc}" stroke-width="6" stroke-linejoin="round"/></svg>'
+            parts.append(f'<div id="{sid}" class="abs card hat"><div class="t">{sc.get("title", "РЫНОК · BTC")}</div>{"".join(rr)}{sp}'
+                         f'<div class="hs">{H.escape(sc.get("src", ""))}</div></div>')
         elif t == "headline":
             parts.append(f'<div id="{sid}" class="abs card hd" style="--acc:{acc}"><div class="lab" style="color:{acc}">{sc.get("label","")}</div>'
                          f'<div class="h">{sc["text"]}</div><div class="note">{sc.get("note","")}</div></div>')
@@ -193,6 +314,11 @@ def build(spec, words):
             ev["st"] = cue(st.get("at"), a + .6)
         js_sc.append(ev)
 
+    slams_html, slams_ev = [], []
+    for j, Sl in enumerate(spec.get("slams", [])):
+        slams_html.append(f'<div id="sl{j}" class="slam" style="color:{col(Sl.get("color"), "#ffd400")}">{Sl["text"]}</div>')
+        at_ = cue(Sl.get("at")); slams_ev.append({"id": f"sl{j}", "t": at_, "u": cue(Sl.get("until"), at_ + 1.2)})
+    shakes = [x["t"] for x in slams_ev] + [cue(x) for x in spec.get("shake", [])] + [sc_ev["gl"]["b"] for sc_ev in js_sc if sc_ev.get("gl")]
     cst = cover.get("stamp")
     cover_stamp = cue(cst.get("at"), .6) if cst else None
     hl = cover.get("headline", "")
@@ -202,9 +328,9 @@ def build(spec, words):
                 '<div class="cols"><div class="col"><div class="ln"></div><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln"></div></div>'
                 '<div class="col"><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln"></div></div></div>')
     loud = cover.get("style") == "loud"   # обложка «громкие слова» (топ-ролики): крупный текст с первого кадра
-    loud_html = (f'<div id="loud" class="abs"><div class="l">{cover.get("headline", "")}</div>'
+    loud_html = (f'<div id="loud" class="abs{" box" if cover.get("box") else ""}"><div class="l">{cover.get("headline", "")}</div>'
                  + (f'<div class="s">{cover["sub"]}</div>' if cover.get("sub") else "") + '</div>')
-    T = dict(tear=tear, cover_stamp=cover_stamp, end=end_at, total=TOTAL, scenes=js_sc, loud=loud)
+    T = dict(tear=tear, cover_stamp=cover_stamp, end=end_at, total=TOTAL, scenes=js_sc, loud=loud, slams=slams_ev, shakes=shakes)
     PREVIEW = os.environ.get("PREVIEW")
     bg = "background:linear-gradient(160deg,#2b3646,#0f141c);" if PREVIEW else "background:transparent;"
     page = f"""<!doctype html><html><head><meta charset="utf-8"><style>
@@ -243,7 +369,13 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 .arrow{{left:470px;top:1000px;opacity:0}}
 .hd{{top:400px;padding:46px 52px}} .hd .h{{font-size:{spec.get('headline_size',92)}px;font-weight:900;line-height:1.05;margin-top:10px}} .hd .h b{{color:var(--acc)}}
 .chart{{top:250px;padding:28px 40px 30px;background:rgba(11,18,32,.96);color:#fff}} .chart .ct{{font-size:50px;font-weight:900;line-height:1.08}}
+.chd{{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}} .chd .tk{{font-size:40px;font-weight:900}} .chd .tf{{font-size:28px;font-weight:800;color:#94a3b8}}
+.chd .pr{{font-size:40px;font-weight:900;margin-left:auto}} .chd .pc{{font-size:30px;font-weight:800}}
 .chart .cl{{display:inline-block;margin-top:12px;font-size:26px;font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.08);padding:6px 14px;border-radius:10px}} .chart .cl.sch{{color:#111;background:#ffd400}}
+.hat{{top:300px;padding:40px 48px;background:rgba(248,250,252,.82);box-shadow:0 30px 70px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.9)}} .hat .t{{font-size:46px;font-weight:900;letter-spacing:1px}}
+.hat .hs{{font-size:24px;color:#666;margin-top:10px}}
+.slam{{position:absolute;left:0;top:1230px;width:{W}px;text-align:center;font-size:130px;font-weight:900;letter-spacing:-2px;text-transform:uppercase;opacity:0;
+  text-shadow:0 8px 0 #000,5px 5px 0 #000,-5px -5px 0 #000,5px -5px 0 #000,-5px 5px 0 #000,0 0 40px rgba(0,0,0,.8)}}
 #loud{{left:60px;top:330px;width:960px;opacity:1;text-align:center}}
 #loud .l{{font-size:{cover.get("loud_size",116)}px;font-weight:900;line-height:1.02;color:#fff;text-transform:uppercase;letter-spacing:-1px;
   text-shadow:0 6px 0 #000,0 0 30px rgba(0,0,0,.85),4px 4px 0 #000,-4px -4px 0 #000,4px -4px 0 #000,-4px 4px 0 #000}}
@@ -256,13 +388,18 @@ html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}fon
 .w{{display:inline-block;opacity:0}} .k{{color:#ffd400}}
 #src{{left:60px;top:1800px;font-size:26px;font-weight:600;color:rgba(255,255,255,.85);text-shadow:0 2px 6px #000}}
 #handle{{right:60px;top:1800px;font-size:30px;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}}
+body.cappill .sent{{text-shadow:none;background:rgba(17,17,17,.74);border-radius:28px;padding:14px 28px;left:0;right:0;margin:0 auto;width:fit-content;max-width:880px;font-size:58px}}
+body.endy #end{{background:#ffcc00}} body.endy #end .a{{color:#111}} body.endy #end .b{{color:#111;background:#fff;border-radius:18px;padding:12px 26px;display:inline-block}}
+#loud.box{{background:rgba(10,12,18,.92);border:6px solid #ffcc00;border-radius:36px;padding:44px 40px;box-sizing:border-box}} #loud.box .l{{text-shadow:none}}
+.nfa{{position:absolute;left:0;right:0;top:1880px;text-align:center;font-size:20px;color:rgba(255,255,255,.55)}}
 #ainote{{left:60px;top:1840px;font-size:21px;font-weight:600;color:rgba(255,255,255,.6);text-shadow:0 1px 4px #000}}
-</style></head><body>
+</style></head><body class="{" ".join(c for c, on in (("cappill", spec.get("cap_style") == "pill"), ("endy", spec.get("end", {}).get("style") == "yellow")) if on)}">
 <div id="top" class="abs"><div class="pill">{spec.get("tag","НОВОСТИ КРИПТЫ")}</div><div class="pill2">{spec.get("date","")}</div></div>
 {loud_html if loud else f'<div id="paper" class="abs"><div class="half" id="hl1"><div class="in">{paper_in}</div></div><div class="half" id="hl2"><div class="in">{paper_in}</div></div></div>'}
 {f'<div id="cst" class="abs stamp {cst.get("style","red")}">{cst["text"]}</div>' if cst else ''}
 {''.join(parts)}
 <div id="end" class="abs"><div class="a">{spec.get("end",{}).get("text","А ВЫ ЗНАЕТЕ?")}</div><div class="b">{spec.get("end",{}).get("sub","Пишите своё мнение в комментариях")}</div></div>
+{''.join(slams_html)}
 <div id="cap" class="abs">{''.join(cap)}</div>
 <div id="src" class="abs">{spec.get("source","")}</div>
 <div id="handle" class="abs">{spec.get("handle","@dima_trader_scalper")}</div>
@@ -287,7 +424,50 @@ function stamp(el,at,until,rot){{ const t=window._t, q=cl((t-at)/.22);
   el.style.opacity=(t>=at&&t<until)?1:0; el.style.transform=`rotate(${{rot}}deg) scale(${{2.3-1.3*e3(q)}})`; }}
 function fmt(v,s){{ let x=v.toFixed(s.dec), [i,f]=x.split('.'); i=i.replace(/\\B(?=(\\d{{3}})+(?!\\d))/g,s.th); return s.pre+i+(f?','+f:'')+s.suf; }}
 const S=[...document.querySelectorAll('.sent')].map(s=>({{s,s0:+s.dataset.s0,s1:+s.dataset.s1,w:[...s.querySelectorAll('.w')].map(w=>({{w,t:+w.dataset.s}}))}}));
+function lerp(a,b,p){{return a+(b-a)*p}}
+function chartFx(s,t){{
+  // камера
+  let st={{cx:s.CW/2,cy:s.CH/2,s:1}};
+  for(const k of s.zm){{ if(t<k.t) break; const p=e3(cl((t-k.t)/.6)); st={{cx:lerp(st.cx,k.cx,p),cy:lerp(st.cy,k.cy,p),s:lerp(st.s,k.s,p)}}; }}
+  $(s.id+'cam').setAttribute('transform',`translate(${{s.CW/2}} ${{s.CH/2}}) scale(${{st.s}}) translate(${{-st.cx}} ${{-st.cy}})`);
+  // зоны
+  s.zn.forEach((z,j)=>{{ const g=$(s.id+'z'+j), p=cl((t-z.t)/.3); let o=p; if(z.blink&&t>z.t&&t<z.t+1.6) o=p*(.35+.65*Math.abs(Math.cos((t-z.t)*7))); g.style.opacity=o;
+    if(z.c!==null){{ const done=t>=z.c, r=$(s.id+'zr'+j), tx=$(s.id+'zt'+j); if(!tx._o) tx._o=tx.textContent;
+      if(!r._sc) r._sc=r.getAttribute('stroke'); r.setAttribute('stroke',done?'#22c55e':r._sc); r.setAttribute('fill',done?'#22c55e':r._sc); tx.setAttribute('fill',done?'#22c55e':r._sc); tx.textContent=done?(tx._o+' · '+z.ct):tx._o; }} }});
+  (s.tg||[]).forEach((g_,j)=>{{ const g=$(s.id+'t'+j), p=cl((t-g_.t)/.3); g.style.opacity=p; g.style.transform=`translateX(${{(1-e3(p))*60}}px)`;
+    const tt=$(s.id+'tt'+j), tr=$(s.id+'tr'+j); if(!tt._o) tt._o=tt.textContent; const hit=g_.h!==null&&t>=g_.h;
+    tr.setAttribute('fill',hit?'#16a34a':'#ef4444'); const nt=hit?(tt._o.split(' · ')[0]+' '+g_.ht):tt._o;
+    if(tt.textContent!==nt||!tr._fit){{ tt.textContent=nt; if(!tr._xe) tr._xe=(+tr.getAttribute('x'))+(+tr.getAttribute('width')); const w=tt.getBBox().width+30;
+      tr.setAttribute('width',w); tr.setAttribute('x',tr._xe-w); tt.setAttribute('x',tr._xe-w+15); tr._fit=1; }}
+    if(hit&&t<g_.h+.25) g.style.transform=`scale(${{1+.15*(1-(t-g_.h)/.25)}})`; }});
+  // рисуемые линии (обводки, пути)
+  document.querySelectorAll('#'+s.id+' .draw').forEach(el=>{{ if(!el._L){{ el._L=el.getTotalLength(); el.style.strokeDasharray=el._L; }} }});
+  s.ci.forEach((a,j)=>{{ const el=$(s.id+'o'+j), p=e3(cl((t-a)/.5)); el.style.strokeDashoffset=el._L*(1-p); el.style.opacity=t>=a?1:0; }});
+  s.pa.forEach((P,j)=>{{ const el=$(s.id+'pp'+j), p=e3(cl((t-P.t)/.8)); el.style.opacity=t>=P.t?1:0;
+    if(p<1) {{ el.style.strokeDasharray=el._L; el.style.strokeDashoffset=el._L*(1-p); }} else {{ el.style.strokeDasharray=P.dash?'22 16':'none'; el.style.strokeDashoffset=0; }}
+    const tp=$(s.id+'pt'+j); if(tp) tp.style.opacity=p>=.98?1:0; const tx=$(s.id+'px'+j); if(tx) tx.style.opacity=cl((t-P.t-.8)/.25); }});
+  // потенциал
+  if(s.po){{ const p=e3(cl((t-s.po.t)/.9)); const ru=$(s.id+'ru'); ru.setAttribute('y2',lerp(s.po.y0,s.po.y1,p)); ru.style.opacity=t>=s.po.t?1:0;
+    for(let k=0;k<4;k++){{ const g=$(s.id+'q'+k), pk=cl((t-s.po.t-.25-.3*k)/.25); g.style.opacity=pk; g.style.transform=`translateX(${{(1-e3(pk))*40}}px)`; }}
+    const rp=$(s.id+'rp'); if(rp){{ rp.style.opacity=t>=s.po.t?1:0; if(s.po.pct!==null){{ const v=s.po.pct*p; rp.textContent=(v>0?'+':'')+v.toFixed(1).replace('.',',')+'%'; }} }} }}
+  // стекло
+  if(s.gl){{ const gs=$(s.id+'gs'); gs.style.opacity=(t>=s.gl.t&&t<s.gl.b)?cl((t-s.gl.t)/.3):0;
+    const p=cl((t-s.gl.b)/.8); s.gl.sh.forEach(h=>{{ const el=$(h.id); el.style.opacity=(t>=s.gl.b)?1-p:0;
+      el.style.transform=`translate(${{h.dx*e3(p)}}px,${{h.dy*p+300*p*p}}px) rotate(${{h.r*p}}deg)`; }}); }}
+  // лупа
+  if(s.lp){{ const L=s.lp, lp=$(s.id+'lp'), p=e3(cl((t-L.t)/.6)), out=cl((t-L.u)/.3), on=t>=L.t&&t<L.u+.3;
+    lp.style.opacity=on?(1-out):0; if(on){{ const x=lerp(s.CW+220,L.tx,p), y=lerp(L.ty-120,L.ty,p);
+      for(const id of ['lcc','lr']){{ $(s.id+id).setAttribute('cx',x); $(s.id+id).setAttribute('cy',y); }}
+      $(s.id+'lu').setAttribute('transform',`translate(${{x}} ${{y}}) scale(${{L.z}}) translate(${{-L.tx}} ${{-L.ty}})`);
+      const lh=$(s.id+'lh'); lh.setAttribute('x1',x+106); lh.setAttribute('y1',y+106); lh.setAttribute('x2',x+190); lh.setAttribute('y2',y+190);
+      const lt=$(s.id+'lt'); lt.setAttribute('x',Math.max(170,Math.min(s.CW-170,x))); lt.setAttribute('y',y<s.CH/2?y+205:y-170); }} }}
+}}
 window.setT=(t)=>{{ layout(); window._t=t;
+  // слова-удары и тряска
+  for(const x of T.slams){{ const el=$(x.id), q=cl((t-x.t)/.22), out=cl((t-x.u)/.25); el.style.opacity=(t>=x.t)?(1-out):0;
+    el.style.transform=`scale(${{2.4-1.4*e3(q)}}) rotate(${{-4+4*e3(q)}}deg)`; }}
+  let sh=0; for(const a of T.shakes){{ if(t>=a&&t<a+.35){{ sh=(1-(t-a)/.35)*16; }} }}
+  document.body.style.transform=sh?`translate(${{Math.sin(t*97)*sh}}px,${{Math.cos(t*83)*sh}}px)`:'';
   if(T.loud){{ const L=$('loud'), q=cl(t/.3), out=cl((t-T.tear)/.3);
     L.style.opacity=1-out; L.style.transform=`scale(${{1.12-.12*e3(q)+.25*out}}) rotate(${{Math.sin(t*2)*0.6}}deg)`; }}
   const fl=Math.sin(t*1.6)*4, tp=cl((t-T.tear)/.45), h1=$('hl1'), h2=$('hl2');
@@ -301,11 +481,11 @@ window.setT=(t)=>{{ layout(); window._t=t;
     const sh=(t>=T.cover_stamp+.2&&t<T.cover_stamp+.45)?Math.sin(t*90)*10*(1-(t-T.cover_stamp-.2)/.25):0; const pp=$('paper')||$('loud'); pp.style.marginLeft=sh+'px'; }}
   for(const s of T.scenes){{ const el=$(s.id); show(el,s.a+(s===T.scenes[0]?.15:-.05),s.b-.12);
     if(s.type=='counter'){{ const p=e3(cl((t-s.ca)/Math.max(.6,s.cb-s.ca))); $(s.id+'n').textContent=fmt(s.v0+(s.v1-s.v0)*p,s); }}
-    if(s.type=='chart'){{ for(let j=0;j<s.n;j++){{ const tj=s.ra+(s.rb-s.ra)*j/Math.max(1,s.n-1); $(s.id+'c'+j).style.opacity=cl((t-tj)/.12); }}
+    if(s.type=='chart'){{ chartFx(s,t); for(let j=0;j<s.n;j++){{ const tj=s.ra+(s.rb-s.ra)*j/Math.max(1,s.n-1); $(s.id+'c'+j).style.opacity=cl((t-tj)/.12); }}
       s.lv.forEach((a,j)=>{{ const p=cl((t-a)/.45); $(s.id+'l'+j).style.opacity=p>0?1:0; $(s.id+'ll'+j).setAttribute('x2',860*e3(p)); }});
       s.mk.forEach((a,j)=>{{ const g=$(s.id+'m'+j), p=cl((t-a)/.3); g.style.opacity=p; g.style.transform=`translateY(${{(1-e3(p))*-40}}px)`; }}); }}
     if(s.type=='bars') s.bars.forEach((b,j)=>{{ $(s.id+'b'+j).style.width=(b.w*e3(cl((t-b.t)/.6)))+'%'; }});
-    if(s.type=='rows') s.rows.forEach((a,j)=>{{ const r=$(s.id+'r'+j), p=cl((t-a)/.35); r.style.opacity=p; r.style.transform=`translateX(${{(1-e3(p))*160}}px)`; }});
+    if(s.type=='rows'||s.type=='hat') s.rows.forEach((a,j)=>{{ const r=$(s.id+'r'+j), p=cl((t-a)/.35); r.style.opacity=p; r.style.transform=`translateX(${{(1-e3(p))*160}}px)`; }});
     if(s.arrow){{ const ar=$(s.id+'a'), ap=cl((t-s.a-.2)/.4); ar.style.opacity=(t>s.a&&t<s.b)?1:0; const d=s.arrow=='down'?1:-1;
       ar.style.transform=`translateY(${{d*(-90+90*e3(ap))+Math.sin(t*6)*8}}px)`; }}
     const st=$(s.id+'st'); if(st) stamp(st,s.st,s.b-.1,-6);
