@@ -185,7 +185,7 @@ def build(spec, words):
                 x0, x1 = X(Z["i0"]) - step / 2, X(Z["i1"]) + step / 2; ya, yb = Y(max(Z["y0"], Z["y1"])), Y(min(Z["y0"], Z["y1"]))
                 cc = col(Z.get("color"), "#ffd400")
                 fx.append(f'<g id="{sid}z{j}" style="opacity:0"><rect id="{sid}zr{j}" x="{x0:.1f}" y="{ya:.1f}" width="{x1 - x0:.1f}" height="{max(8, yb - ya):.1f}" fill="{cc}" fill-opacity=".18" stroke="{cc}" stroke-width="5" rx="6"/>'
-                          f'<text id="{sid}zt{j}" x="{min(x0 + 10, (CW - 130 if real else CW - PADL) - 32 * .6 * len(Z.get("text", "") + (" · " + Z.get("close_text", "ЗАКРЫТ") if Z.get("close_at") else ""))):.1f}" y="{ya - 14:.1f}" font-size="32" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="7" paint-order="stroke">{H.escape(Z.get("text", ""))}</text></g>')
+                          f'<text id="{sid}zt{j}" data-x0="{x0 + 10:.1f}" data-xmax="{(CW - 132 if real else CW - PADL):.0f}" x="{min(x0 + 10, (CW - 130 if real else CW - PADL) - 32 * .75 * len(Z.get("text", "") + (" · " + Z.get("close_text", "ЗАКРЫТ") if Z.get("close_at") else ""))):.1f}" y="{ya - 14:.1f}" font-size="32" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="7" paint-order="stroke">{H.escape(Z.get("text", ""))}</text></g>')
                 zn_ev.append({"t": cue(Z.get("at"), a + 1), "blink": bool(Z.get("blink", True)),
                               "c": cue(Z.get("close_at")) if Z.get("close_at") else None, "ct": Z.get("close_text", "ЗАКРЫТ")})
             # цели: пунктир + красная плашка «ЦЕЛЬ 1 · 73 300»; hit — зелёная «✓ ОТРАБОТАНО»
@@ -432,8 +432,11 @@ function chartFx(s,t){{
   $(s.id+'cam').setAttribute('transform',`translate(${{s.CW/2}} ${{s.CH/2}}) scale(${{st.s}}) translate(${{-st.cx}} ${{-st.cy}})`);
   // зоны
   s.zn.forEach((z,j)=>{{ const g=$(s.id+'z'+j), p=cl((t-z.t)/.3); let o=p; if(z.blink&&t>z.t&&t<z.t+1.6) o=p*(.35+.65*Math.abs(Math.cos((t-z.t)*7))); g.style.opacity=o;
-    if(z.c!==null){{ const done=t>=z.c, r=$(s.id+'zr'+j), tx=$(s.id+'zt'+j); if(!tx._o) tx._o=tx.textContent;
-      if(!r._sc) r._sc=r.getAttribute('stroke'); r.setAttribute('stroke',done?'#22c55e':r._sc); r.setAttribute('fill',done?'#22c55e':r._sc); tx.setAttribute('fill',done?'#22c55e':r._sc); tx.textContent=done?(tx._o+' · '+z.ct):tx._o; }} }});
+    const tx=$(s.id+'zt'+j);
+    if(z.c!==null){{ const done=t>=z.c, r=$(s.id+'zr'+j); if(!tx._o) tx._o=tx.textContent;
+      if(!r._sc) r._sc=r.getAttribute('stroke'); r.setAttribute('stroke',done?'#22c55e':r._sc); r.setAttribute('fill',done?'#22c55e':r._sc); tx.setAttribute('fill',done?'#22c55e':r._sc); tx.textContent=done?(tx._o+' · '+z.ct):tx._o; }}
+    // подпись зоны не залезает на шкалу цен: меряем реальную ширину текста
+    if(tx._w!==tx.textContent){{ const w=tx.getBBox().width; tx.setAttribute('x',Math.max(6,Math.min(+tx.dataset.x0,+tx.dataset.xmax-w))); tx._w=tx.textContent; }} }});
   (s.tg||[]).forEach((g_,j)=>{{ const g=$(s.id+'t'+j), p=cl((t-g_.t)/.3); g.style.opacity=p; g.style.transform=`translateX(${{(1-e3(p))*60}}px)`;
     const tt=$(s.id+'tt'+j), tr=$(s.id+'tr'+j); if(!tt._o) tt._o=tt.textContent; const hit=g_.h!==null&&t>=g_.h;
     tr.setAttribute('fill',hit?'#16a34a':'#ef4444'); const nt=hit?(tt._o.split(' · ')[0]+' '+g_.ht):tt._o;
