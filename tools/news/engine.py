@@ -141,6 +141,14 @@ def build(spec, words):
             Y = lambda v: PADT + (CH - PADT - PADB) * (hi - v) / (hi - lo)
             step = (CW - PADL * 2) / n; bw = max(4, step * .62)
             g = [f'<line x1="0" x2="{CW}" y1="{PADT + k * (CH - PADT - PADB) / 5:.0f}" y2="{PADT + k * (CH - PADT - PADB) / 5:.0f}" stroke="#ffffff14" stroke-width="2"/>' for k in range(6)]
+            real = "схема" not in sc.get("label", "схема").lower()
+            if real:  # шкала цен справа — только для реальных данных
+                CW_PLOT = CW - 120
+                for k in range(6):
+                    yy = PADT + k * (CH - PADT - PADB) / 5; pv = hi - (hi - lo) * k / 5
+                    txt = f"{pv:,.0f}".replace(",", " ") if pv >= 100 else f"{pv:.2f}"
+                    g.append(f'<text x="{CW - 4}" y="{yy - 8:.0f}" text-anchor="end" font-size="26" font-weight="700" fill="#94a3b8">{txt}</text>')
+                step = (CW_PLOT - PADL * 2) / n; bw = max(4, step * .62)
             cs_ = []
             for j, (o, h_, l_, c) in enumerate(cd):
                 x = PADL + step * j + step / 2; up = c >= o; colr = "#22c55e" if up else "#ef4444"
