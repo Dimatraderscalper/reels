@@ -390,7 +390,7 @@ def page_over(k, r, t, W, H):
         return (f'<div class="rod" style="top:-28px"></div><div class="rod" style="bottom:-28px"></div>'
                 f'<svg style="position:absolute;left:0;top:-80px" width="{W}" height="60"><path d="M10 58 L{W // 2} 4 L{W - 10} 58" stroke="#c9a24d" stroke-width="3" fill="none"/></svg>')
     if k == "typewriter":
-        x = r.randint(90, 160)
+        x = r.randint(W - 210, W - 150)  # скрепка справа: слева она наезжала на заголовок (02.12.2026)
         clip = "M20 160 L20 30 A15 15 0 0 1 50 30 L50 170 A22 22 0 0 1 6 170 L6 50"
         return (f'<svg style="position:absolute;left:{x}px;top:-46px" width="70" height="200" viewBox="0 0 70 200">'
                 f'<path d="{clip}" fill="none" stroke="#9aa3a8" stroke-width="7" stroke-linecap="round"/>'
@@ -562,7 +562,7 @@ h1 .red{color:$red}
             # Реальный график/рисунок из книги как есть (скан, только обрезан по рамке рисунка). Пояснения — рукописные пометки Димы поверх.
             img = os.path.abspath(s["img"])
             maxh = H - PT - 215  # на слайде с графиком нет пометки/рисунка снизу — место под график больше
-            maxw, maxh_img = W - 2 * max(PX, 95) - 28, int(s.get("max_h", maxh - (300 if s.get("explain") else 175)))
+            maxw, maxh_img = int(s.get("max_w", W - 2 * max(PX, 95) - 28)), int(s.get("max_h", maxh - (300 if s.get("explain") else 175)))
             cos, labels = [], []
             for c in s.get("callouts", []):
                 x, y = float(c["x"]), float(c["y"])
