@@ -54,8 +54,12 @@ def main(plan_p, out_p):
 
     off = float(plan.get("voice_offset", 0.25)); ms = int(off * 1000)
     # голос: только задержка на старт, без какой-либо обработки; подложка подмешивается как есть
+    # mono → stereo копированием канала (pan c1=c0): штатный апмикс ffmpeg режет голос на −3 дБ, а голос должен быть «как есть»
+    vch = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "csv=p=0",
+                          P(plan["voice"])], capture_output=True, text=True).stdout.strip()
+    up = "pan=stereo|c0=c0|c1=c0," if vch == "1" else ""
     fc = (f"[0:v][1:v]overlay=0:0[b];[2:v]format=rgba[o];[b][o]overlay=0:0:shortest=0,format=yuv420p[v];"
-          f"[3:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay={ms}:all=1[va];"
+          f"[3:a]aresample=44100,{up}aformat=channel_layouts=stereo,adelay={ms}:all=1[va];"
           f"[4:a]aformat=sample_rates=44100:channel_layouts=stereo[ba];"
           f"[va][ba]amix=inputs=2:normalize=0:duration=longest[a]")
     av = plan.get("avatar"); extra = []
