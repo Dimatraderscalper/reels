@@ -172,7 +172,7 @@ def build(spec, words):
                 down = M.get("dir", "down") == "down"  # стрелка сверху вниз к свече (над хаем) или снизу вверх (под лоу)
                 ty = Y(h_) - 24 if down else Y(l_) + 24; ly = ty - 150 if down else ty + 150
                 ly = max(PADT + 40, min(CH - 20, ly))
-                ax = max(150, min(CW - 150, x))
+                mg = max(30, 12 * len(M["text"]) + 14); ax = max(mg, min(CW - mg, x))  # короткая метка (1, 2, A…) не съезжает от своей стрелки
                 tip = (f'{x - 16:.1f},{ty - 22:.1f} {x + 16:.1f},{ty - 22:.1f} {x:.1f},{ty:.1f}' if down else f'{x - 16:.1f},{ty + 22:.1f} {x + 16:.1f},{ty + 22:.1f} {x:.1f},{ty:.1f}')
                 mk.append(f'<g id="{sid}m{j}" style="opacity:0"><line x1="{x:.1f}" y1="{ly + (34 if down else -50):.1f}" x2="{x:.1f}" y2="{ty + (-18 if down else 18):.1f}" stroke="{cc}" stroke-width="7"/>'
                           f'<polygon points="{tip}" fill="{cc}"/>'
