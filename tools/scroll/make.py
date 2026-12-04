@@ -485,7 +485,7 @@ h1 .red{color:$red}
 .plate{position:relative;display:inline-block;padding:14px;background:rgba(255,252,240,.35);box-shadow:inset 0 0 0 2px rgba(60,40,20,.35),0 0 0 6px rgba(60,40,20,.06)}
 .plate img{display:block}
 .plate svg.co{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);overflow:visible}
-.cl{position:absolute;font-family:$notef;color:$notec;font-size:40px;line-height:1.05;white-space:nowrap;transform:translate(-50%,-50%) rotate(-3deg);
+.cl{position:absolute;font-family:$notef;color:$notec;font-size:40px;line-height:1.05;white-space:nowrap;transform:translate(-50%,-50%) rotate(-3deg);background:rgba(255,253,245,.86);padding:0 .14em;border-radius:.18em;
   text-shadow:0 0 6px rgba(255,250,235,.95),0 0 3px rgba(255,250,235,.95)}
 .figcap{font-family:$small;font-style:italic;font-size:.56em;line-height:1.3;margin-top:.5em;opacity:.85;text-align:center}
 .figtx{font-size:.8em;line-height:1.38;margin-top:.55em;text-align:left}
