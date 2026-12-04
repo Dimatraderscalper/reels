@@ -19,7 +19,7 @@
   → `get_video` раз в 30 с → `files2.heygen.ai/...mp4` (домен *.heygen.ai разрешён 04.12). ~8 кредитов за 20–25 с (Avatar 6 Turbo).
 - `show_video` в автозадаче НЕ вызывать (ролик — часть монтажа).
 
-## Жесты — в КАЖДОМ ролике свои (motionPrompt, англ., 4–6 действий по ходу текста)
+## Жесты — в КАЖДОМ ролике свои (motionPrompt, англ., до 4 ПЛАВНЫХ действий по ходу текста)
 Набор, миксуй и меняй порядок; не повторяй набор прошлого ролика (журнал «жесты»):
 - raises index finger up as if saying "listen" / "attention"
 - small dismissive wave of the hand + slight smirk (фейк, ерунда)
@@ -32,7 +32,7 @@
 Всегда: «Relaxed confident man in a gaming chair talking to friends», calm, lively. motionExpressiveness "default".
 ПЛАВНО (Дима 04.12, 23:57: «давай плавное жестикулирование»): в КАЖДЫЙ motionPrompt добавлять в начало
 «All hand and body movements are slow, smooth and fluid, gently easing in and out, never sudden or jerky; hands move calmly
-at chest height and return softly to rest between gestures.» Не больше 4 жестов на ролик, без резких взмахов и быстрых тычков.
+at chest height and return softly to rest between gestures.» Не больше 4 жестов на ролик, без резких взмахов и быстрых тычков (это ГЛАВНЕЕ «4–6 действий» в тексте автозадач).
 Тёплая коррекция аватара (руки были бледные): WARM в news/render.py и light/render.py — включена всегда, не убирать.
 
 ## Ролик 20–25 с (50–65 слов)
