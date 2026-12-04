@@ -50,5 +50,5 @@
   `ffmpeg -i music.wav -c:a libmp3lame -q:a 3 music.mp3` → в sfx.py. Тихо (sfx.py: MUSIC_*). ElevenLabs Music — только запасной вариант
   (duration_seconds 30), если HeyGen не отдал трек.
 - Звуки можно брать оттуда же: `search_audio_sounds(type "sound_effects")` — тоже тихо.
-- Звуки: sfx.py `SFX_LEVEL = 0.16` (с 04.12 тише). Не повышать.
+- Звуки: sfx.py `SFX_LEVEL = 0.10` (04.12 вечером Дима: «эффекты тише делай»). Не повышать, даже если в тексте задачи написано 0.16.
 - render.py: voice = mp3 из видео HeyGen, voice_offset 0.25, avatar стартует вместе с голосом.
