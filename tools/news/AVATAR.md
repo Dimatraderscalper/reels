@@ -1,3 +1,18 @@
+# ⚠️ ГЛАВНОЕ С 05.12.2026 (важнее всего ниже и текста автозадач)
+Дима 05.12: «без жестов… камера приближенно, крутился на стуле и головой двигал… сверху без слов — график на светлом фоне,
+стрелками и приближением… в конце вопрос на весь экран, меня замутни, последние 5 секунд… обложку на весь экран, хук-интрига,
+меня не надо на обложку… маленько тёплую коррекцию».
+1) HeyGen: motionExpressiveness "less", motionPrompt РОВНО такой (жестов НЕТ):
+   «NO hand gestures at all: both hands stay down, resting still in his lap below the frame for the whole video, never raised.
+   Only natural head movement: calm nods, slight head tilts, looking at the camera. Slowly and smoothly swivels the gaming chair
+   a little left and right a few times. All motion slow, smooth and fluid, relaxed confident man talking to friends.»
+   (раздел «Жесты» ниже — пока НЕ использовать.)
+2) Монтаж — ТОЛЬКО tools/light (engine.py + bed.py + render.py), читать tools/light/README.md и example_spec.json.
+   Старый tools/news/engine.py (тёмный фон, слова, свечи) для аватар-роликов больше НЕ использовать.
+3) Сверху без слов и субтитров: один график, стрелки, наезды. Обложка на весь экран без лица, новый хук-интрига.
+   Финал: вопрос на весь экран последние 5 с, Дима размыт. Камера на Диму крупно + наезды. Тёплая коррекция мягкая.
+4) Ролик 20–25 с — это по-прежнему (Эллиотт-обучалка была исключением).
+
 # Аватар-ролики Димы: «я снизу, а ты видео сверху»
 
 Дима, 03.12.2026: «аватар сделаю и будешь делать ролики, я снизу, а ты видео сверху, и будешь соединять. И сам монтировать».

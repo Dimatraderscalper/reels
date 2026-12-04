@@ -19,13 +19,13 @@ def make_cue(words):
     def cue(c):
         if c is None: return None
         if isinstance(c, (int, float)): return float(c)
-        n = 1
-        if isinstance(c, dict): n = c.get("n", 1); c = c["word"]
+        n = 1; sh = 0
+        if isinstance(c, dict): n = c.get("n", 1); sh = c.get("shift", 0); c = c["word"]
         k = norm(c); hit = 0
         for i, x in enumerate(N):
             if x and x.startswith(k):
                 hit += 1
-                if hit == n: return words[i]["s"]
+                if hit == n: return words[i]["s"] + sh
         raise SystemExit(f"cue not found: {c} #{n}")
     return cue
 
@@ -33,7 +33,8 @@ def resolve(o, cue):
     if isinstance(o, dict):
         r = {}
         for k, v in o.items():
-            if k in ("at", "until", "t") or k.endswith("_at"): r[k] = cue(v)
+            if k in ("at", "until", "t") or k.endswith("_at") or k.endswith("_t"): r[k] = cue(v)
+            elif k == "relabel": r[k] = [cue(x) for x in v]
             else: r[k] = resolve(v, cue)
         return r
     if isinstance(o, list): return [resolve(x, cue) for x in o]
@@ -100,7 +101,8 @@ def build(spec, words):
     def shift(o):
         if isinstance(o, dict):
             for k, v in o.items():
-                if (k in ("t", "until") or k.endswith("_at")) and isinstance(v, (int, float)): o[k] = v + off
+                if (k in ("t", "until") or k.endswith("_at") or k.endswith("_t")) and isinstance(v, (int, float)): o[k] = v + off
+                elif k == "relabel": o[k] = [x + off for x in v]
                 else: shift(v)
         elif isinstance(o, list):
             for x in o: shift(x)
@@ -115,16 +117,21 @@ def build(spec, words):
         html.append(f'<div class="sc" id="sc{i}">{inner}</div>')
     cover = spec["cover"]
     subs_words = [{"w": w["w"], "s": w["s"] + off, "e": w["e"] + off} for w in words if norm(w["w"]) and norm(w["w"]) not in [norm(h) for h in spec.get("hide", [])]]
-    data = {"B": B, "total": total, "subs": subs_words, "cover": cover, "cover_end": B[0]["at"]}
+    fin = spec.get("final")
+    if fin:
+        fin = resolve(fin, cue); fin["t"] = max(fin["t"], total - fin.get("last", 5.0)) if fin.get("last") else fin["t"] + off
+        for ln in fin.get("lines", []):
+            for w in ln["words"]: w["t"] = max(w.get("t", 0) + off, fin["t"] + .1 + .12 * ln["words"].index(w))
+    data = {"B": B, "total": total, "subs": subs_words if spec.get("subs", True) else [], "cover": cover, "cover_end": B[0]["at"], "final": fin}
     page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <div id="stage"><div class="bl" id="b1" style="width:620px;height:620px;background:#ffc4dd"></div><div class="bl" id="b2" style="width:560px;height:560px;background:#c9d6ff"></div>
 <div class="bl" id="b3" style="width:520px;height:520px;background:#bff3e3"></div><div id="grid"></div>
 <div id="world">{''.join(html)}</div><div id="subs"></div><div id="prog"></div><div id="flash"></div></div><div id="seam"></div>
-<div id="cover"></div>
+<div id="final" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0"></div><div id="cover"></div>
 <script>{JS}
 const D={json.dumps(data, ensure_ascii=False)};
 </script><script src="file://{os.path.dirname(os.path.abspath(__file__))}/runtime.js"></script></body></html>"""
-    return page, {"total": total, "beats": [(b["type"], round(b["at"], 2)) for b in B], "sfx": []}
+    return page, {"total": total, "voice_offset": off, "blur_at": fin["t"] if fin else None, "beats": [(b["type"], round(b["at"], 2)) for b in B], "sfx": []}
 
 async def shoot(page_path, times, fr, transparent):
     from playwright.async_api import async_playwright

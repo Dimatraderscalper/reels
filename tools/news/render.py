@@ -19,7 +19,7 @@ focus — где лицо по вертикали (0 — верх кадра, 1 
 """
 import json, os, subprocess, sys, tempfile, urllib.request
 # тёплая коррекция аватара (Дима 04.12: руки бледные → «тёплую коррекцию»)
-WARM = "colorbalance=rs=.05:bs=-.05:rm=.06:gm=.01:bm=-.06:rh=.02:bh=-.03,eq=saturation=1.12:contrast=1.04:gamma=0.98"
+WARM = "colorbalance=rs=.03:bs=-.03:rm=.04:gm=.005:bm=-.04:rh=.01:bh=-.02,eq=saturation=1.08:contrast=1.03:gamma=0.99"
 
 
 def run(cmd):
