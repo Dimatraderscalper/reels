@@ -40,7 +40,7 @@
 ## Монтаж (engine.py `"layout": "split"`)
 - Верх 0…1190: графика (обложка loud+box, headline/counter/rows, chart с эффектами, slams, жёлтый финал) — 2–4 эффекта.
 - Жёлтый шов 1190; низ 1190…1920: двойник (`render.py` plan `"avatar": {"src": "twin.mp4", "y": 1190, "focus": 0.3}`).
-- `"ai_note": "Аватар и голос созданы ИИ"`.
+- Надписей про ИИ в кадре и в подписи НЕТ (Дима 04.12: «больше не подписывай, что ролики… сделанные с ИИ… пускай типа они живой»): `"ai_note": ""` (по умолчанию пусто).
 - Тайминги слов: звук из mp4 → mp3 → в репо media/<дата>/voice.mp3 (raw-ссылка) → ElevenLabs creative_attach_reference_file
   (url) → creative_transcribe_audio (eleven_scribe_v1, connect_from узел аудио) → words.json; «э-э-э»/«а-а-а» → hide.
 - Музыка (с 04.12 — из HeyGen, бесплатно): `mcp__Heygen_MCP__search_audio_sounds(query, type "music", limit 10)` — query каждый раз
