@@ -43,6 +43,12 @@
 - `"ai_note": "Аватар и голос созданы ИИ"`.
 - Тайминги слов: звук из mp4 → mp3 → в репо media/<дата>/voice.mp3 (raw-ссылка) → ElevenLabs creative_attach_reference_file
   (url) → creative_transcribe_audio (eleven_scribe_v1, connect_from узел аудио) → words.json; «э-э-э»/«а-а-а» → hide.
-- Музыка: ElevenLabs Music `eleven_music_v2_5`, `duration_seconds` 30, instrumental, каждый раз другой жанр, ТИХО (sfx.py: MUSIC_*).
+- Музыка (с 04.12 — из HeyGen, бесплатно): `mcp__Heygen_MCP__search_audio_sounds(query, type "music", limit 10)` — query каждый раз
+  другой жанр («calm lo-fi background, no vocals», «soft warm acoustic background», «light playful pizzicato background», «minimal
+  ambient electronic background», «gentle jazzy rhodes background» …), трек ≥ длины ролика, не из 5 прошлых (id в журнале).
+  `curl -sL -o music.wav "<audio_url>"` (домен heygen-product.s3-accelerate.amazonaws.com разрешён 04.12) →
+  `ffmpeg -i music.wav -c:a libmp3lame -q:a 3 music.mp3` → в sfx.py. Тихо (sfx.py: MUSIC_*). ElevenLabs Music — только запасной вариант
+  (duration_seconds 30), если HeyGen не отдал трек.
+- Звуки можно брать оттуда же: `search_audio_sounds(type "sound_effects")` — тоже тихо.
 - Звуки: sfx.py `SFX_LEVEL = 0.16` (с 04.12 тише). Не повышать.
 - render.py: voice = mp3 из видео HeyGen, voice_offset 0.25, avatar стартует вместе с голосом.
