@@ -1,0 +1,20 @@
+{
+  "_note": "Демо 04.12.2026 (рука из стока Pexels 8721776): окно над пальцами листает рынок → монеты → вопрос; плашка с ником у запястья",
+  "handle": "dima_trader_scalper",
+  "seed": 7,
+  "grade": {"gain": 1.06, "lift": 0.035, "bgr": [0.97, 1.0, 1.04]},
+  "windows": [
+    {"id": "news", "anchor": {"type": "hand", "point": "tips"}, "from": 0.45,
+     "cards": [
+       {"type": "market", "at": 0.45, "tap": 2.05},
+       {"type": "coin", "symbol": "BTCUSDT", "at": 2.9},
+       {"type": "coin", "symbol": "ETHUSDT", "at": 4.6},
+       {"type": "coin", "symbol": "SOLUSDT", "at": 6.3},
+       {"type": "coin", "symbol": "BNBUSDT", "at": 8.0},
+       {"type": "coin", "symbol": "XRPUSDT", "at": 9.7, "title": "XRP — хуже всех"},
+       {"type": "question", "at": 11.5, "text": "А вы знаете, почему падает весь рынок?", "highlight": "падает весь рынок?"}
+     ]},
+    {"id": "tag", "anchor": {"type": "hand", "point": "wrist"}, "offset": [-0.98, 0.10], "front": "none", "width": 0.30, "from": 0.9,
+     "cards": [{"type": "tag"}]}
+  ]
+}
