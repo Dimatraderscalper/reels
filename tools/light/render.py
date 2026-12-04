@@ -4,6 +4,8 @@
 python3 render.py plan.json OUT.mp4
 plan = {"total","overlay","voice","voice_offset","bed","avatar":{"src","focus"},"punch":[[t0,t1],...]}"""
 import json, os, subprocess, sys
+# тёплая коррекция аватара (Дима 04.12: руки бледные → «тёплую коррекцию»)
+WARM = "colorbalance=rs=.05:bs=-.05:rm=.06:gm=.01:bm=-.06:rh=.02:bh=-.03,eq=saturation=1.12:contrast=1.04:gamma=0.98"
 def main(plan_p, out_p):
     pl = json.load(open(plan_p)); base = os.path.dirname(os.path.abspath(plan_p)); P = lambda x: x if os.path.isabs(x) else os.path.join(base, x)
     T = float(pl["total"]); off = float(pl.get("voice_offset", .25)); ms = int(off * 1000); av = pl["avatar"]; foc = av.get("focus", .3)
@@ -15,7 +17,7 @@ def main(plan_p, out_p):
         z += f"+0.18*clip((in/30-{a})/0.25,0,1)*clip(({b}-in/30)/0.35,0,1)"
     fc = (f"[1:v]tpad=start_mode=clone:start_duration={off:.3f}:stop_mode=clone:stop_duration={T:.3f},trim=duration={T:.3f},setpts=PTS-STARTPTS,fps=30,"
           f"scale=1920:1080,crop=1598:1080:(iw-1598)/2:0,"
-          f"zoompan=z='{z}':x='iw/2-iw/zoom/2':y='max(0,min(ih-ih/zoom,ih*{hy}-ih/zoom/2))':d=1:s=1080x{ah}:fps=30,setsar=1[av];"
+          f"zoompan=z='{z}':x='iw/2-iw/zoom/2':y='max(0,min(ih-ih/zoom,ih*{hy}-ih/zoom/2))':d=1:s=1080x{ah}:fps=30,setsar=1,{WARM}[av];"
           f"[0:v][av]overlay=0:1190[b];[2:v]format=rgba[o];[b][o]overlay=0:0,format=yuv420p[v];"
           f"[3:a]aresample=44100,pan=stereo|c0=c0|c1=c0,adelay={ms}:all=1[va];[4:a]aformat=sample_rates=44100:channel_layouts=stereo[ba];"
           f"[va][ba]amix=inputs=2:normalize=0:duration=longest[a]")

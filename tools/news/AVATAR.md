@@ -30,6 +30,10 @@
 - swivels the gaming chair slightly left and right · leans back relaxed · leans forward for the final question, open hand toward camera
 - natural head nods, short laugh on «хех»
 Всегда: «Relaxed confident man in a gaming chair talking to friends», calm, lively. motionExpressiveness "default".
+ПЛАВНО (Дима 04.12, 23:57: «давай плавное жестикулирование»): в КАЖДЫЙ motionPrompt добавлять в начало
+«All hand and body movements are slow, smooth and fluid, gently easing in and out, never sudden or jerky; hands move calmly
+at chest height and return softly to rest between gestures.» Не больше 4 жестов на ролик, без резких взмахов и быстрых тычков.
+Тёплая коррекция аватара (руки были бледные): WARM в news/render.py и light/render.py — включена всегда, не убирать.
 
 ## Ролик 20–25 с (50–65 слов)
 1) Хук-новость/громкие слова (2–4 с) → 2) суть «по полкам» (12–15 с) → 3) полноценный вопрос зрителям + «Пишите в комментариях».

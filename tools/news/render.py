@@ -18,6 +18,8 @@ avatar — его клип с перерисованным под голос р�
 focus — где лицо по вертикали (0 — верх кадра, 1 — низ) при обрезке в полосу 1080×(1920−y).
 """
 import json, os, subprocess, sys, tempfile, urllib.request
+# тёплая коррекция аватара (Дима 04.12: руки бледные → «тёплую коррекцию»)
+WARM = "colorbalance=rs=.05:bs=-.05:rm=.06:gm=.01:bm=-.06:rh=.02:bh=-.03,eq=saturation=1.12:contrast=1.04:gamma=0.98"
 
 
 def run(cmd):
@@ -66,7 +68,7 @@ def main(plan_p, out_p):
     if av:  # полоса снизу: его аватар поверх фона и затемнения, под графикой
         ay = int(av.get("y", 1190)); ah = 1920 - ay; foc = float(av.get("focus", .35))
         fc = (f"[0:v][1:v]overlay=0:0[b0];"
-              f"[5:v]scale=1080:{ah}:force_original_aspect_ratio=increase,crop=1080:{ah}:(iw-1080)/2:(ih-{ah})*{foc},fps=30,setsar=1,"
+              f"[5:v]scale=1080:{ah}:force_original_aspect_ratio=increase,crop=1080:{ah}:(iw-1080)/2:(ih-{ah})*{foc},fps=30,setsar=1,{WARM},"
               f"tpad=start_mode=clone:start_duration={off:.3f}:stop_mode=clone:stop_duration={total:.3f},trim=duration={total:.3f},setpts=PTS-STARTPTS[av];"
               f"[b0][av]overlay=0:{ay}[b];" + fc.split("[b];", 1)[1])
         extra = ["-i", P(av["src"])]
