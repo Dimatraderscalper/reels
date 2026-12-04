@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Сборка светлого аватар-рилса: аватар снизу (полоса 1190–1920) с «наездами» камеры на ключевых словах,
+сверху и поверх — overlay.webm (светлая графика + обложка), звук = голос из HeyGen как есть + bed.mp3.
+python3 render.py plan.json OUT.mp4
+plan = {"total","overlay","voice","voice_offset","bed","avatar":{"src","focus"},"punch":[[t0,t1],...]}"""
+import json, os, subprocess, sys
+def main(plan_p, out_p):
+    pl = json.load(open(plan_p)); base = os.path.dirname(os.path.abspath(plan_p)); P = lambda x: x if os.path.isabs(x) else os.path.join(base, x)
+    T = float(pl["total"]); off = float(pl.get("voice_offset", .25)); ms = int(off * 1000); av = pl["avatar"]; foc = av.get("focus", .3)
+    # зум: 1 → 1.18 плавно в окнах punch (лицо крупнее на ключевых словах)
+    ah = 730
+    zb = float(av.get("zoom", 1.4)); hy = float(av.get("head_y", 0.43))   # head_y — где лицо по высоте исходника
+    z = f"{zb}"
+    for a, b in pl.get("punch", []):
+        z += f"+0.18*clip((in/30-{a})/0.25,0,1)*clip(({b}-in/30)/0.35,0,1)"
+    fc = (f"[1:v]tpad=start_mode=clone:start_duration={off:.3f}:stop_mode=clone:stop_duration={T:.3f},trim=duration={T:.3f},setpts=PTS-STARTPTS,fps=30,"
+          f"scale=1920:1080,crop=1598:1080:(iw-1598)/2:0,"
+          f"zoompan=z='{z}':x='iw/2-iw/zoom/2':y='max(0,min(ih-ih/zoom,ih*{hy}-ih/zoom/2))':d=1:s=1080x{ah}:fps=30,setsar=1[av];"
+          f"[0:v][av]overlay=0:1190[b];[2:v]format=rgba[o];[b][o]overlay=0:0,format=yuv420p[v];"
+          f"[3:a]aresample=44100,pan=stereo|c0=c0|c1=c0,adelay={ms}:all=1[va];[4:a]aformat=sample_rates=44100:channel_layouts=stereo[ba];"
+          f"[va][ba]amix=inputs=2:normalize=0:duration=longest[a]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c=0xfdf6ee:s=1080x1920:r=30:d={T:.3f}",
+                    "-i", P(av["src"]), "-c:v", "libvpx-vp9", "-i", P(pl["overlay"]), "-i", P(pl["voice"]), "-i", P(pl["bed"]),
+                    "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{T:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                    "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_p], check=True)
+    print("render ok", out_p)
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
