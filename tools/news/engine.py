@@ -413,7 +413,7 @@ body.split #src{{top:1835px;font-size:22px}} body.split #handle{{top:{SPLIT_Y + 
 <div id="cap" class="abs">{''.join(cap)}</div>
 <div id="src" class="abs">{spec.get("source","")}</div>
 <div id="handle" class="abs">{spec.get("handle","@dima_trader_scalper")}</div>
-<div id="ainote" class="abs">{spec.get("ai_note","Голос скопирован ИИ")}</div>
+<div id="ainote" class="abs">{spec.get("ai_note","")}</div>
 <script>
 const T={json.dumps(T, ensure_ascii=False)};
 const cl=x=>Math.max(0,Math.min(1,x)), e3=p=>1-Math.pow(1-p,3), back=p=>{{const c=2.0;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
