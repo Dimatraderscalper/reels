@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:Inter,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1190px;overflow:hidden;background:#fdf6ee}
+.bl{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75}
+#grid{position:absolute;inset:0;background-image:radial-gradient(rgba(60,40,120,.13) 2px,transparent 2.5px);background-size:44px 44px}
+.sc{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.kw{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.02;color:#17123a}
+.w{display:inline-block;margin:0 12px;position:relative;opacity:0}
+.w .mk{position:absolute;left:-10px;right:-10px;bottom:6px;height:42%;border-radius:10px;z-index:-1;transform-origin:left center;transform:scaleX(0)}
+.emo{position:absolute;font-size:150px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.18))}
+.card{position:absolute;background:#fff;border-radius:34px;box-shadow:0 22px 50px rgba(40,20,110,.18);padding:30px 38px;font-weight:800;color:#17123a}
+.badge{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font:900 50px Inter;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.22);border:6px solid #fff}
+.stamp{position:absolute;left:50%;top:50%;font:900 170px Inter;letter-spacing:-4px;color:#ff2d6f;border:16px solid #ff2d6f;border-radius:30px;padding:0 40px;
+ transform:translate(-50%,-50%) rotate(-10deg);background:rgba(255,255,255,.85)}
+#subs{position:absolute;left:40px;right:40px;top:1062px;height:104px;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:nowrap}
+#subs span{font:900 52px Inter;color:#17123a;background:#fff;padding:8px 18px;border-radius:18px;box-shadow:0 8px 18px rgba(30,20,90,.15);white-space:nowrap}
+#subs span.on{background:linear-gradient(90deg,#ff3d8b,#7a4bff);color:#fff;transform:scale(1.12)}
+#prog{position:absolute;left:0;top:0;height:12px;background:linear-gradient(90deg,#ff3d8b,#7a4bff,#21c7a8)}
+#seam{position:absolute;left:0;top:1184px;width:1080px;height:12px;background:linear-gradient(90deg,#ff3d8b,#7a4bff,#21c7a8)}
+#cover{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:1;overflow:hidden}
+#world{position:absolute;left:0;top:0;width:1080px;height:1190px}
+#flash{position:absolute;left:0;top:0;width:1080px;height:1190px;background:#fff;opacity:0;pointer-events:none}
+</style></head><body>
+<div id="stage"><div class="bl" id="b1" style="width:620px;height:620px;background:#ffc4dd"></div><div class="bl" id="b2" style="width:560px;height:560px;background:#c9d6ff"></div>
+<div class="bl" id="b3" style="width:520px;height:520px;background:#bff3e3"></div><div id="grid"></div>
+<div id="world"><div class="sc" id="sc0"><svg id="cs0" width="1080" height="1190" style="position:absolute;left:0;top:0"><g id="cam0"></g></svg><div id="cl0"></div></div></div><div id="subs"></div><div id="prog"></div><div id="flash"></div></div><div id="seam"></div>
+<div id="final" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0"></div><div id="cover"></div>
+<script>
+const $=id=>document.getElementById(id), cl=x=>Math.max(0,Math.min(1,x));
+const eo=x=>1-Math.pow(1-cl(x),3), eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=2.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const elas=x=>{x=cl(x);if(x==0||x==1)return x;return Math.pow(2,-10*x)*Math.sin((x*10-.75)*2*Math.PI/3)+1};
+const P=x=>Math.max(0,x);
+let SH=[]; // тряски
+function shake(t){let s=0;for(const k of SH){const d=t-k;if(d>=0&&d<.45)s+=Math.exp(-d*9)*26;}return s}
+
+const D={"B": [{"type": "chart", "at": 1.0899999999999999, "tr": "zoom", "box": [110, 300, 970, 1000], "c0": "blue", "c1": "pink", "pts": [[0, 59360], [1, 59170], [2, 61063], [3, 61670], [4, 60737], [5, 61271], [6, 61286], [7, 61460], [8, 61426], [9, 64603], [9.5, 62898], [10, 61258], [11, 61271], [12, 60338], [13, 60436], [14, 60424], [15, 59722], [16, 59679], [17, 59832], [18, 59422], [19, 58738], [20, 58640], [21, 57300]], "draw": [{"t": 1.0899999999999999, "to": 8, "dur": 1.4}, {"t": 2.63, "to": 9, "dur": 0.5}, {"t": 11.09, "to": 12, "dur": 0.9}, {"t": 15.61, "to": 22, "dur": 1.3}], "levels": [{"y": 61670, "text": "", "t": 2.15, "color": "red"}], "pointers": [{"i": 9, "t": 2.63, "color": "pink", "until": 5.17}, {"i": 12, "t": 17.47, "dir": "up", "color": "mint", "until": 17.99}], "icons": [{"i": 9, "e": "🐻", "t": 3.15, "dy": -260, "size": 110, "until": 5.17}, {"i": 4, "e": "🔍", "t": 5.17, "dy": -200, "size": 110, "until": 7.79}, {"i": 16, "e": "📅", "t": 6.47, "dy": -260, "size": 110, "until": 7.79}, {"i": 5, "e": "🪙", "t": 14.57, "dy": -300, "size": 170, "until": 15.61}, {"i": 12, "e": "✅", "t": 17.47, "dy": 230, "size": 100, "until": 17.99}], "badges": [{"i": 9, "text": "466", "t": 9.05, "color": "violet"}, {"i": 12, "text": "240", "t": 12.43, "color": "pink", "dir": "down"}], "ghosts": [{"pts": [[11, 61271], [13, 62900], [15, 64400]], "t": 14.870000000000001, "until": 15.61}], "strikes": [{"i": 9, "t": 16.97}], "cam": [{"t": 1.0899999999999999, "zoom": 1.0, "cx": 540, "cy": 650, "dur": 0.5}, {"t": 2.15, "zoom": 1.25, "cx": 420, "cy": 720, "dur": 0.7}, {"t": 2.63, "zoom": 1.3, "cx": 560, "cy": 470, "dur": 0.6}, {"t": 5.17, "zoom": 1.0, "cx": 540, "cy": 650, "dur": 0.7}, {"t": 9.05, "zoom": 1.35, "cx": 520, "cy": 560, "dur": 0.7}, {"t": 12.43, "zoom": 1.4, "cx": 560, "cy": 660, "dur": 0.7}, {"t": 14.57, "zoom": 1.0, "cx": 540, "cy": 640, "dur": 0.6}, {"t": 16.97, "zoom": 1.35, "cx": 520, "cy": 580, "dur": 0.6}, {"t": 17.47, "zoom": 1.15, "cx": 640, "cy": 700, "dur": 0.8}], "end": 23.65}], "total": 23.65, "subs": [], "cover": {"tag": "БИТОК · 4 ЧАСА", "bg0": "#d9fff1", "bg1": "#9ee6ff", "bg2": "#d6c8ff", "lines": [{"x": "ПРОКОЛ ХАЯ", "y": 230, "size": 170, "box": "blue", "rot": -3}, {"x": "= ШОРТ?", "y": 470, "size": 190, "c": "ink", "stroke": true}, {"x": "проверил на 999 днях", "y": 1720, "size": 64, "box": "orange", "rot": 1}], "chart": {"box": [110, 900, 970, 1560], "pts": [[0, 59360], [1, 59170], [2, 61063], [3, 61670], [4, 60737], [5, 61271], [6, 61286], [7, 61460], [8, 61426], [9, 64603], [9.5, 62898], [10, 61258], [11, 61271], [12, 60338], [13, 60436], [14, 60424], [15, 59722], [16, 59679], [17, 59832], [18, 59422], [19, 58738], [20, 58640], [21, 57300]], "marks": [{"i": 9, "text": "?", "color": "red"}]}, "emoji": [{"e": "🪙", "x": 820, "y": 690, "size": 170}, {"e": "🤨", "x": 70, "y": 690, "size": 160}]}, "cover_end": 1.0899999999999999, "final": {"last": 5.0, "t": 18.65, "lines": [{"y": 440, "size": 120, "words": [{"x": "НА", "t": 18.75}, {"x": "ПРОКОЛЕ", "t": 18.87}]}, {"y": 600, "size": 130, "words": [{"x": "ИЛИ", "t": 18.75}, {"x": "ПО ЗАКРЫТИЮ?", "grad": 1, "t": 18.87}]}], "emoji": [{"e": "🤔", "x": 440, "y": 230, "size": 180}, {"e": "🕯️", "x": 60, "y": 1380, "size": 150}, {"e": "🪙", "x": 860, "y": 1400, "size": 150}], "card": {"text": "Как заходите вы? Пишите в комментариях 👇", "y": 960, "size": 54, "color": "blue"}, "confetti": 1.6}};
+</script><script src="file:///home/claude/reels/tools/light/runtime.js"></script></body></html>
