@@ -75,3 +75,6 @@ at chest height and return softly to rest between gestures.» Не больше 
 - Звуки можно брать оттуда же: `search_audio_sounds(type "sound_effects")` — тоже тихо.
 - Звуки: sfx.py `SFX_LEVEL = 0.10` (04.12 вечером Дима: «эффекты тише делай»). Не повышать, даже если в тексте задачи написано 0.16.
 - render.py: voice = mp3 из видео HeyGen, voice_offset 0.25, avatar стартует вместе с голосом.
+
+## Уроки
+- 05.12: голос HeyGen ≈ 2,6 слова/с — 60 слов дали 27,7 с (перебор). Для 20–25 с держать 45–50 слов. Scribe пишет числа цифрами (466, 1000) — в words.json заменить на слова-якоря до engine.py; якоря проверять на startswith («хай» ≠ «хая»). engine.py в полном рендере > 2 мин — запускать через nohup и ждать until-циклом.
