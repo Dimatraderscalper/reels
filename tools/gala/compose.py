@@ -214,6 +214,30 @@ def glass(out, blur, shp, alpha, glow=0.55):
     gl = cv2.GaussianBlur(edge, (0, 0), 14) * 2.2 * alpha * glow
     out[:] = np.clip(out + gl[..., None] * np.array([1.0, 0.98, 0.92]), 0, 1)
 
+def glass_vp(out, blur, shp, alpha):
+    """visionOS: матовое стекло пропускает свет комнаты, без внешнего свечения; тонкий блик по верхней кромке, лёгкая тень, планка окна снизу."""
+    m = shp * alpha
+    if m.max() <= 0: return
+    ys, xs = np.where(m > 0.5)
+    if not len(ys): return
+    lum = float(blur[ys, xs].mean())
+    sh = cv2.GaussianBlur(np.roll(shp, 18, axis=0), (0, 0), 26) * alpha * 0.22 * (1 - shp)
+    out[:] = out * (1 - sh[..., None])
+    tint = np.array([0.30, 0.30, 0.31]) if lum > 0.55 else np.array([0.24, 0.24, 0.26])
+    g = blur * 0.35 + tint * 0.65
+    out[:] = out * (1 - m[..., None]) + g * m[..., None]
+    ys0, ys1 = ys.min(), ys.max()
+    v = np.zeros_like(shp); v[ys0:ys1 + 1] = np.linspace(1, 0, ys1 - ys0 + 1)[:, None] ** 3
+    out[:] = np.clip(out + (v * m * 0.10)[..., None], 0, 1)
+    rim = cv2.morphologyEx(shp, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)).astype(np.float32)
+    rim = cv2.GaussianBlur(rim, (0, 0), 0.8) * (0.35 + 0.65 * v) * alpha * 0.5
+    out[:] = np.clip(out + rim[..., None], 0, 1)
+    cx = int(xs.mean()); w = int((xs.max() - xs.min()) * 0.16); y = int(ys1 + 22)
+    bar = np.zeros_like(shp); cv2.line(bar, (cx - w // 2, y), (cx + w // 2, y), 1.0, 9, cv2.LINE_AA)
+    cv2.circle(bar, (cx + w // 2 + 26, y), 6, 1.0, -1, cv2.LINE_AA)
+    bar = bar * alpha * 0.55
+    out[:] = out * (1 - bar[..., None]) + 0.97 * bar[..., None]
+
 def over(out, rgba, alpha):
     a = rgba[..., 3:4] * alpha
     out[:] = out * (1 - a) + rgba[..., :3] * a
@@ -281,6 +305,9 @@ for i in IDX:
         if kind not in masks:
             masks[kind] = (person_mask(i) if kind == "person" else hand_mask(i, fu8))[..., None]
         return masks[kind]
+    if any(w["spec"].get("style") == "visionos" and w["front"] == "person" for w in wins):
+        pm = occ("person"); bgm = (fr * (1 - pm)).sum((0, 1)) / max(float((1 - pm).sum()), 1.0)
+        blur = cv2.GaussianBlur(fr * (1 - pm) + bgm * pm, (0, 0), 22)   # человек не просвечивает сквозь стекло — нет ореола у головы
     for w in wins:
         s = w["spec"]; a = s["anchor"]; t_from, t_to = s["from"], s.get("to", 1e9)
         if t < t_from or t > t_to: continue
@@ -312,7 +339,7 @@ for i in IDX:
                 if 0 <= uu < 1: sw = 1 - eio(uu)
             # орбита — светящийся эллипс за карточками
             orb = np.zeros((H, W), np.float32)
-            cv2.ellipse(orb, (int(ox), int(oy + ph * sc_ * 0.52)), (int(pw * sc_ * 0.95), int(ph * sc_ * 0.16)), 0, 0, 360, 1, 3, cv2.LINE_AA)
+            if s.get("orbit", False): cv2.ellipse(orb, (int(ox), int(oy + ph * sc_ * 0.52)), (int(pw * sc_ * 0.95), int(ph * sc_ * 0.16)), 0, 0, 360, 1, 3, cv2.LINE_AA)
             orb = cv2.GaussianBlur(orb, (0, 0), 3)[..., None] * 0.55 * al
             out[:] = np.clip(out + orb * np.array([1.0, 0.9, 0.55]), 0, 1)
             for dj in (-2, 2, -1, 1):
@@ -323,12 +350,12 @@ for i in IDX:
                 scg = (0.62 if far else 0.8); dxg = side * (0.62 if far else 0.42) / scg + side * sw * 0.25
                 yawg = -side * (55 if far else 34); ag = (0.6 if far else 0.85) * al
                 q = quad(ox, oy - ph * sc_ * (0.02 if far else 0.0), pw * sc_ * scg, ph * sc_ * scg, rl, yawg, dxg)
-                glass(out, blur, warp(w["shape"], q), ag, glow=0.45)
+                (glass_vp(out, blur, warp(w["shape"], q), ag * 0.7) if s.get("style") == "visionos" else glass(out, blur, warp(w["shape"], q), ag, glow=0.45 * w.get("glow", 1.0)))
                 over(out, warp(w["imgs"]["blur:" + cs[k]["file"]], q), ag)
         for f, dx, yaw, alpha in layers(w["cards"], t):
             if alpha <= 0.01: continue
             q = quad(ox, oy, pw * sc_, ph * sc_, rl, yaw, dx)
-            glass(out, blur, warp(w["shape"], q), alpha * al, glow=0.35 if w["cards"][0]["type"] == "tag" else 0.55)
+            (glass_vp(out, blur, warp(w["shape"], q), alpha * al) if s.get("style") == "visionos" else glass(out, blur, warp(w["shape"], q), alpha * al, glow=(0.35 if w["cards"][0]["type"] == "tag" else 0.55) * w.get("glow", 1.0)))
             over(out, warp(w["imgs"][f], q), alpha * al)
         # кольцо у пальца на каждом перелистывании/тапе
         if a["type"] == "hand" and s.get("ripple", True) and FR[i]["hands"]:
