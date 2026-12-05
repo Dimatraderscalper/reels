@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:Inter,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1190px;overflow:hidden;background:#fdf6ee}
+.bl{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75}
+#grid{position:absolute;inset:0;background-image:radial-gradient(rgba(60,40,120,.13) 2px,transparent 2.5px);background-size:44px 44px}
+.sc{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.kw{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.02;color:#17123a}
+.w{display:inline-block;margin:0 12px;position:relative;opacity:0}
+.w .mk{position:absolute;left:-10px;right:-10px;bottom:6px;height:42%;border-radius:10px;z-index:-1;transform-origin:left center;transform:scaleX(0)}
+.emo{position:absolute;font-size:150px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.18))}
+.card{position:absolute;background:#fff;border-radius:34px;box-shadow:0 22px 50px rgba(40,20,110,.18);padding:30px 38px;font-weight:800;color:#17123a}
+.badge{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font:900 50px Inter;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.22);border:6px solid #fff}
+.stamp{position:absolute;left:50%;top:50%;font:900 170px Inter;letter-spacing:-4px;color:#ff2d6f;border:16px solid #ff2d6f;border-radius:30px;padding:0 40px;
+ transform:translate(-50%,-50%) rotate(-10deg);background:rgba(255,255,255,.85)}
+#subs{position:absolute;left:40px;right:40px;top:1062px;height:104px;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:nowrap}
+#subs span{font:900 52px Inter;color:#17123a;background:#fff;padding:8px 18px;border-radius:18px;box-shadow:0 8px 18px rgba(30,20,90,.15);white-space:nowrap}
+#subs span.on{background:linear-gradient(90deg,#ff3d8b,#7a4bff);color:#fff;transform:scale(1.12)}
+#prog{position:absolute;left:0;top:0;height:12px;background:linear-gradient(90deg,#ff3d8b,#7a4bff,#21c7a8)}
+#seam{position:absolute;left:0;top:1184px;width:1080px;height:12px;background:linear-gradient(90deg,#ff3d8b,#7a4bff,#21c7a8)}
+#cover{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:1;overflow:hidden}
+#world{position:absolute;left:0;top:0;width:1080px;height:1190px}
+#flash{position:absolute;left:0;top:0;width:1080px;height:1190px;background:#fff;opacity:0;pointer-events:none}
+</style></head><body>
+<div id="stage"><div class="bl" id="b1" style="width:620px;height:620px;background:#ffc4dd"></div><div class="bl" id="b2" style="width:560px;height:560px;background:#c9d6ff"></div>
+<div class="bl" id="b3" style="width:520px;height:520px;background:#bff3e3"></div><div id="grid"></div>
+<div id="world"><div class="sc" id="sc0"><svg id="cs0" width="1080" height="1190" style="position:absolute;left:0;top:0"><g id="cam0"></g></svg><div id="cl0"></div></div></div><div id="subs"></div><div id="prog"></div><div id="flash"></div></div><div id="seam"></div>
+<div id="final" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0"></div><div id="cover"></div>
+<script>
+const $=id=>document.getElementById(id), cl=x=>Math.max(0,Math.min(1,x));
+const eo=x=>1-Math.pow(1-cl(x),3), eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=2.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const elas=x=>{x=cl(x);if(x==0||x==1)return x;return Math.pow(2,-10*x)*Math.sin((x*10-.75)*2*Math.PI/3)+1};
+const P=x=>Math.max(0,x);
+let SH=[]; // тряски
+function shake(t){let s=0;for(const k of SH){const d=t-k;if(d>=0&&d<.45)s+=Math.exp(-d*9)*26;}return s}
+
+const D={"B": [{"type": "chart", "at": 2.255, "tr": "zoom", "box": [110, 300, 970, 1000], "c0": "blue", "c1": "red", "pts": [[0, 59261], [3, 59380], [5, 56836], [9, 53039], [12, 50855], [16, 55060], [19, 51222], [21, 53746], [24, 52880], [31, 50192], [36, 51984], [41, 50184], [44, 47500], [45.9, 48700], [46.6, 44800], [46.9, 46000], [47.3, 42000], [47.9, 45500], [49.2, 43060], [50.5, 44018], [52, 44568], [54, 44949]], "draw": [{"t": 3.023, "to": 13, "dur": 1.5}, {"t": 4.645, "to": 16, "dur": 0.5}, {"t": 14.898, "to": 21, "dur": 1.2}], "pointers": [{"i": 16, "t": 4.645, "dir": "up", "color": "red", "until": 5.498}], "badges": [{"i": 16, "text": "42K", "t": 5.498, "color": "red", "dir": "down"}, {"i": 18, "text": "4", "t": 16.733, "color": "violet"}], "levels": [{"y": 42000, "text": "", "t": 6.863, "color": "red", "until": 20.018}], "icons": [{"i": 3, "e": "⏳", "t": 7.845, "dy": -160, "size": 120, "until": 8.666}, {"i": 14, "e": "💥", "t": 8.666, "dx": -110, "dy": -40, "size": 140, "until": 14.898}, {"i": 15, "e": "🔥", "t": 10.799, "dx": 90, "dy": -120, "size": 110, "until": 14.898}, {"i": 13, "e": "🐂", "t": 12.719, "dy": -150, "size": 120, "until": 14.898}, {"i": 19, "e": "😱", "t": 15.666, "dy": -230, "size": 170, "until": 20.018}], "measures": [{"i0": 13, "i1": 16, "t": 8.666, "color": "red", "dx": 150, "glow_t": 10.799, "until": 14.898}], "ghosts": [{"pts": [[45.9, 48700], [50, 53500]], "t": 12.719, "until": 14.898}], "zones": [{"x0": 46.6, "x1": 54, "y0": 42000, "y1": 44200, "text": "", "t": 15.197, "color": "red", "blink": true, "until": 20.018}], "cam": [{"t": 3.023, "zoom": 1.0, "cx": 540, "cy": 650, "dur": 0.5}, {"t": 4.645, "zoom": 1.5, "i": 16, "dur": 0.6}, {"t": 6.863, "zoom": 1.0, "cx": 540, "cy": 650, "dur": 0.6}, {"t": 8.666, "zoom": 1.45, "i": 14, "dur": 0.7}, {"t": 12.719, "zoom": 1.3, "i": 13, "dur": 0.6}, {"t": 14.898, "zoom": 1.0, "cx": 560, "cy": 650, "dur": 0.6}, {"t": 15.197, "zoom": 1.5, "i": 19, "dur": 0.7}, {"t": 16.733, "zoom": 1.7, "i": 18, "dur": 0.6}, {"t": 18.055, "zoom": 1.1, "cx": 620, "cy": 700, "dur": 0.8}], "end": 24.73}], "total": 24.73, "subs": [], "cover": {"tag": "БИТОК · 1 ЧАС", "bg0": "#fff1e0", "bg1": "#ffc2c2", "bg2": "#ffe08a", "lines": [{"x": "БИТОК 42 000", "y": 230, "size": 150, "box": "red", "rot": -3}, {"x": "ЭТО ДНО?", "y": 470, "size": 200, "c": "ink", "stroke": true}, {"x": "ликвидации — больше 3,5 млрд $", "y": 1720, "size": 60, "box": "violet", "rot": 1}], "chart": {"box": [110, 900, 970, 1560], "pts": [[0, 59261], [3, 59380], [5, 56836], [9, 53039], [12, 50855], [16, 55060], [19, 51222], [21, 53746], [24, 52880], [31, 50192], [36, 51984], [41, 50184], [44, 47500], [45.9, 48700], [46.6, 44800], [46.9, 46000], [47.3, 42000], [47.9, 45500], [49.2, 43060], [50.5, 44018], [52, 44568], [54, 44949]], "marks": [{"i": 16, "text": "?", "color": "red", "dir": "down"}]}, "emoji": [{"e": "😱", "x": 820, "y": 690, "size": 170}, {"e": "📉", "x": 70, "y": 690, "size": 160}]}, "cover_end": 2.255, "final": {"last": 5.0, "t": 19.768, "lines": [{"y": 450, "size": 140, "words": [{"x": "ЭТО", "t": 19.868000000000002}, {"x": "ДНО", "t": 19.988000000000003}]}, {"y": 620, "size": 130, "words": [{"x": "ИЛИ", "t": 19.868000000000002}, {"x": "НИЖЕ?", "grad": 1, "t": 19.988000000000003}]}], "emoji": [{"e": "🤔", "x": 440, "y": 230, "size": 180}, {"e": "🐂", "x": 60, "y": 1380, "size": 150}, {"e": "🐻", "x": 860, "y": 1400, "size": 150}], "card": {"text": "Дно или полетим ниже? Пишите в комментариях 👇", "y": 960, "size": 54, "color": "red"}, "confetti": 1.6}};
+</script><script src="file:///home/claude/reels/tools/light/runtime.js"></script></body></html>
