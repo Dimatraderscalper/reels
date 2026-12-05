@@ -312,7 +312,7 @@ if(D.final){const f=D.final,root=$('final');sfx(f.t,'trans');
   if(f.confetti!=null){const t0=f.t+(f.confetti||1.5);for(let k=0;k<80;k++){const x=rnd()*1080,vx=(rnd()-.5)*300,vy=-900-rnd()*900,col=Object.values(COL)[k%8],r=rnd()*360,sz=16+rnd()*18;
       const el=div('',`position:absolute;left:0;top:0;width:${sz}px;height:${sz*.6}px;background:${col};border-radius:3px`,root);
       UPD.push(t=>{const d=t-t0;if(d<0){el.style.opacity=0;return}el.style.opacity=d>3.5?0:1;el.style.transform=`translate(${x+vx*d}px,${1900+vy*d+650*d*d}px) rotate(${r+d*500}deg)`})}}
-  UPD.push(t=>{root.style.opacity=cl((t-f.t)/.4)});
+  UPD.push(t=>{const o=cl((t-f.t)/.4);root.style.opacity=o;$('world').style.opacity=1-o});
 }
 document.querySelectorAll('#cover div > span').forEach(s=>FIT.push([s.parentElement,s,1010]));
 for(const [box,inner,max] of FIT){let fs=parseFloat(getComputedStyle(box).fontSize);let g=0;
