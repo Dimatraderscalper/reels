@@ -227,6 +227,9 @@ for win in spec["windows"]:
     for c in cards:
         imgs[c["file"]] = load(c["file"])
         if c.get("file_m"): imgs[c["file_m"]] = load(c["file_m"])
+    if win.get("carousel"):  # Дима 05.12: «галу круглую — по кругу мутная информация, к зрителю чёткая»
+        for c in cards:
+            im = imgs[c["file"]]; b = cv2.GaussianBlur(im, (0, 0), 3.5); imgs["blur:" + c["file"]] = b
     ch, cw = imgs[cards[0]["file"]].shape[:2]
     shape = rr_mask(cw, ch, ch // 2 if cards[0]["type"] == "tag" else int(48 * SC))
     pts, unit, roll, ok = resolve(win)
@@ -301,6 +304,27 @@ for i in IDX:
         al = clamp((t - t_from) / 0.2) * flick * (1 - pc * 0.6)
         rl = float(w["roll"][i])
         base = out.copy() if w["front"] in ("hand", "person") else None
+        if s.get("carousel"):
+            cs = w["cards"]; cur = max([j for j, c in enumerate(cs) if c["at"] <= t] or [0]); nC = len(cs)
+            sw = 0.0  # во время свайпа кольцо проворачивается
+            for c in cs[1:]:
+                uu = (t - c["at"]) / TR
+                if 0 <= uu < 1: sw = 1 - eio(uu)
+            # орбита — светящийся эллипс за карточками
+            orb = np.zeros((H, W), np.float32)
+            cv2.ellipse(orb, (int(ox), int(oy + ph * sc_ * 0.52)), (int(pw * sc_ * 0.95), int(ph * sc_ * 0.16)), 0, 0, 360, 1, 3, cv2.LINE_AA)
+            orb = cv2.GaussianBlur(orb, (0, 0), 3)[..., None] * 0.55 * al
+            out[:] = np.clip(out + orb * np.array([1.0, 0.9, 0.55]), 0, 1)
+            for dj in (-2, 2, -1, 1):
+                k = (cur + dj) % nC
+                if k == cur: continue
+                side = 1 if dj > 0 else -1; far = abs(dj) == 2
+                pos = abs(dj) - sw * (1 if dj > 0 else -1) * 0.0 + (sw if dj < 0 else -sw) * 0.0
+                scg = (0.62 if far else 0.8); dxg = side * (0.62 if far else 0.42) / scg + side * sw * 0.25
+                yawg = -side * (55 if far else 34); ag = (0.6 if far else 0.85) * al
+                q = quad(ox, oy - ph * sc_ * (0.02 if far else 0.0), pw * sc_ * scg, ph * sc_ * scg, rl, yawg, dxg)
+                glass(out, blur, warp(w["shape"], q), ag, glow=0.45)
+                over(out, warp(w["imgs"]["blur:" + cs[k]["file"]], q), ag)
         for f, dx, yaw, alpha in layers(w["cards"], t):
             if alpha <= 0.01: continue
             q = quad(ox, oy, pw * sc_, ph * sc_, rl, yaw, dx)
