@@ -111,6 +111,13 @@ def resolve(win):
         pts, unit, roll = track_point(a["x"] * W, a["y"] * H, int(round(a.get("at", win["from"]) * FPS)))
         ok[:] = True; k, rk = 0.5, 1.0
         unit = unit * W
+    elif typ == "world":   # точка в комнате: двигается вместе с камерой (world.py)
+        WJ = json.load(open(f"{work}/world.json")); x0, y0 = a.get("x", .5) * W, a.get("y", .4) * H
+        for i in range(N):
+            tx, ty, sc, a00, a01, a10, a11 = WJ[min(i, len(WJ) - 1)]
+            pts[i] = [a00 * x0 + a01 * y0 + tx, a10 * x0 + a11 * y0 + ty]; unit[i] = W * sc
+        ok[:] = True; k, rk = 0.6, 0; win.setdefault("scale_with_anchor", True)
+        unit_med = np.median(unit)
     else:  # screen
         pts[:] = [a.get("x", .5) * W, a.get("y", .4) * H]; unit[:] = W; ok[:] = True; k, rk = 1, 0
     if not ok.any():
@@ -326,7 +333,8 @@ for i in IDX:
         if s.get("keep_on_screen", True):
             cx = clamp(cx, pw / 2 + 24, W - pw / 2 - 24); cy = clamp(cy, ph / 2 + 60, H - ph / 2 - 60)
         ox, oy = ax + (cx - ax) * po, ay + (cy - ay) * po        # раскрытие из якоря
-        sc_ = 0.06 + 0.94 * appear
+        sc_ = (0.90 + 0.10 * appear) if s.get("style") == "visionos" else 0.06 + 0.94 * appear
+        if s.get("style") == "visionos": ox, oy = cx, cy
         flick = (0.55 + 0.45 * rng.random()) if t - t_from < 0.4 else 1.0
         al = clamp((t - t_from) / 0.2) * flick * (1 - pc * 0.6)
         rl = float(w["roll"][i])
@@ -357,8 +365,25 @@ for i in IDX:
             q = quad(ox, oy, pw * sc_, ph * sc_, rl, yaw, dx)
             (glass_vp(out, blur, warp(w["shape"], q), alpha * al) if s.get("style") == "visionos" else glass(out, blur, warp(w["shape"], q), alpha * al, glow=(0.35 if w["cards"][0]["type"] == "tag" else 0.55) * w.get("glow", 1.0)))
             over(out, warp(w["imgs"][f], q), alpha * al)
+        if s.get("style") == "visionos":
+            qm = warp(w["shape"], quad(ox, oy, pw * sc_, ph * sc_, rl, 0, 0)) * al
+            for hnd in FR[i]["hands"]:   # hover: стекло подсвечивается под пальцем, как в Vision Pro
+                p = hnd["lm"][8]; px, py = int(p[0]), int(p[1])
+                if 0 <= px < W and 0 <= py < H and qm[py, px] > 0.3:
+                    spot = np.zeros((H, W), np.float32); cv2.circle(spot, (px, py), int(pw * 0.22), 1, -1)
+                    spot = cv2.GaussianBlur(spot, (0, 0), pw * 0.10) * qm * 0.16
+                    out[:] = np.clip(out + spot[..., None], 0, 1)
+            for tt in [c["at"] for c in w["cards"][1:]]:   # тихое белое кольцо у пальца на свайпе
+                uu = (t - (tt - 0.10)) / 0.40
+                if 0 < uu < 1 and FR[i]["hands"]:
+                    p = min(FR[i]["hands"], key=lambda h: (h["lm"][8][0] - ox) ** 2 + (h["lm"][8][1] - oy) ** 2)["lm"][8]
+                    ring = np.zeros((H, W), np.float32); cv2.circle(ring, (int(p[0]), int(p[1])), int(14 + 46 * (1 - (1 - uu) ** 3)), 1, 3, cv2.LINE_AA)
+                    ring = cv2.GaussianBlur(ring, (0, 0), 1.5) * (1 - uu) * 0.7
+                    out[:] = np.clip(out * (1 - ring[..., None]) + ring[..., None], 0, 1)
+            nz = rng.normal(0, s.get("grain", 0.012), (H, W, 1)).astype(np.float32)   # зерно как у камеры, чтобы окно не было «цифровой наклейкой»
+            out[:] = np.clip(out + nz * qm[..., None], 0, 1)
         # кольцо у пальца на каждом перелистывании/тапе
-        if a["type"] == "hand" and s.get("ripple", True) and FR[i]["hands"]:
+        if a["type"] == "hand" and s.get("ripple", True) and FR[i]["hands"] and s.get("style") != "visionos":
             lm = pick_hand(i, a.get("side", "any"))
             for tt in [c["at"] for c in w["cards"][1:]] + [c["tap"] for c in w["cards"] if c.get("tap")]:
                 uu = (t - (tt - 0.12)) / 0.45
