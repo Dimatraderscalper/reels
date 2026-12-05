@@ -33,7 +33,7 @@ def resolve(o, cue):
     if isinstance(o, dict):
         r = {}
         for k, v in o.items():
-            if k in ("at", "until", "t") or k.endswith("_at") or k.endswith("_t"): r[k] = cue(v)
+            if k in ("at", "until", "t") or k.endswith("_at") or k.endswith("_t") or k.endswith("until"): r[k] = cue(v)
             elif k == "relabel": r[k] = [cue(x) for x in v]
             else: r[k] = resolve(v, cue)
         return r
@@ -101,7 +101,7 @@ def build(spec, words):
     def shift(o):
         if isinstance(o, dict):
             for k, v in o.items():
-                if (k in ("t", "until") or k.endswith("_at") or k.endswith("_t")) and isinstance(v, (int, float)): o[k] = v + off
+                if (k in ("t", "until") or k.endswith("_at") or k.endswith("_t") or k.endswith("until")) and isinstance(v, (int, float)): o[k] = v + off
                 elif k == "relabel": o[k] = [x + off for x in v]
                 else: shift(v)
         elif isinstance(o, list):
@@ -112,7 +112,7 @@ def build(spec, words):
         t = b["type"]; inner = ""
         if t == "chart":
             inner = f'<svg id="cs{i}" width="1080" height="1190" style="position:absolute;left:0;top:0"><g id="cam{i}"></g></svg><div id="cl{i}"></div>'
-        elif t in ("stamp", "bars", "cards", "versus", "question"):
+        elif t in ("stamp", "bars", "cards", "versus", "question", "gala"):
             inner = f'<div id="in{i}" style="position:absolute;inset:0"></div>'
         html.append(f'<div class="sc" id="sc{i}">{inner}</div>')
     cover = spec["cover"]
