@@ -47,7 +47,7 @@ def spark(cl, up, W=440, H=150):
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:transparent;font-family:'Inter',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
-.p{position:absolute;left:0;top:0;border-radius:48px;padding:34px 38px;border:2.5px solid rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);overflow:hidden}
+.p{position:absolute;left:0;top:0;border-radius:48px;padding:34px 38px;border:1.5px solid rgba(255,255,255,.45);overflow:hidden}
 .ts{text-shadow:0 2px 12px rgba(0,0,0,.4)}
 .top{display:flex;align-items:center;gap:18px}
 .b{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:36px;color:#fff;box-shadow:0 0 24px rgba(255,255,255,.35);flex:none}
