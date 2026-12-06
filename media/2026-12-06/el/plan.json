@@ -1,0 +1,4 @@
+{"total": 32.03,
+ "scenes": [{"src": "lavfi:gradients=s=1080x1920:n=3:c0=0xfdf3e1:c1=0xdbe9fb:c2=0xfde4d0:speed=0.008:r=30", "dur": 32.03}],
+ "dim": "out/dim_light.png", "overlay": "out/overlay.webm",
+ "voice": "tts.mp3", "voice_offset": 0.25, "bed": "out/bed.mp3"}

@@ -333,7 +333,7 @@ def build(spec, words):
                  + (f'<div class="s">{cover["sub"]}</div>' if cover.get("sub") else "") + '</div>')
     T = dict(tear=tear, cover_stamp=cover_stamp, end=end_at, total=TOTAL, scenes=js_sc, loud=loud, slams=slams_ev, shakes=shakes)
     PREVIEW = os.environ.get("PREVIEW")
-    bg = "background:linear-gradient(160deg,#2b3646,#0f141c);" if PREVIEW else "background:transparent;"
+    bg = ("background:linear-gradient(160deg,#fdf3e1,#dbe9fb);" if spec.get("light") else "background:linear-gradient(160deg,#2b3646,#0f141c);") if PREVIEW else "background:transparent;"
     page = f"""<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{{margin:0;padding:0;width:{W}px;height:{HGT}px;overflow:hidden;{bg}font-family:Inter,'DejaVu Sans',sans-serif}}
 .abs{{position:absolute}}
@@ -401,8 +401,11 @@ body.split .chart{{top:135px}} body.split .hat{{top:170px}} body.split #paper{{t
 body.split .arrow{{top:820px}} body.split .slam{{top:760px}}
 body.split #end{{height:{SPLIT_Y}px;padding-bottom:0}}
 body.split #cap{{top:1037px;height:150px}} body.split .sent{{font-size:52px}} body.cappill.split .sent{{font-size:48px;padding:10px 26px}}
+/* «light» (Дима 04.12: «не нравится тёмный фон, хочу светлый»): светлый фон — мелкие подписи внизу тёмные */
+body.light #src{{color:rgba(17,24,39,.8);text-shadow:none}} body.light #handle{{color:#111827;text-shadow:none}}
+body.light #ainote{{color:rgba(17,24,39,.6);text-shadow:none}} body.light .nfa{{color:rgba(17,24,39,.5)}}
 body.split #src{{top:1835px;font-size:22px}} body.split #handle{{top:{SPLIT_Y + 24}px;font-size:28px}} body.split #ainote{{top:1872px}}
-</style></head><body class="{" ".join(c for c, on in (("cappill", spec.get("cap_style") == "pill"), ("endy", spec.get("end", {}).get("style") == "yellow"), ("split", spec.get("layout") == "split")) if on)}">
+</style></head><body class="{" ".join(c for c, on in (("cappill", spec.get("cap_style") == "pill"), ("endy", spec.get("end", {}).get("style") == "yellow"), ("split", spec.get("layout") == "split"), ("light", bool(spec.get("light")))) if on)}">
 <div id="seam" class="abs"></div>
 <div id="top" class="abs"><div class="pill">{spec.get("tag","НОВОСТИ КРИПТЫ")}</div><div class="pill2">{spec.get("date","")}</div></div>
 {loud_html if loud else f'<div id="paper" class="abs"><div class="half" id="hl1"><div class="in">{paper_in}</div></div><div class="half" id="hl2"><div class="in">{paper_in}</div></div></div>'}
