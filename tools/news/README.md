@@ -1,5 +1,7 @@
 # Новостной рилс — движок графики
 
+> **КАРТА КОДА** (Дима 07.12.2026): перед работой с кодом поставь graphify и сверься с картой — `pip install --break-system-packages -q graphifyy && cd <репо>/tools && graphify update .`, потом `graphify query "…"` / `explain` / `def` / `outline`. Подробно — tools/GRAPHIFY.md. Не вышло — работай как раньше.
+
 `engine.py` рисует прозрачный слой (overlay.webm, VP9 с альфой) поверх b-roll:
 газета-обложка с первого кадра → штамп → карточки сцен под слова голоса → «ПОДПИСЫВАЙТЕСЬ».
 Титры — слово в слово по таймингам ElevenLabs Scribe.
