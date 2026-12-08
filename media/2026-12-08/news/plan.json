@@ -1,0 +1,3 @@
+{"total": 35.5, "blur_at": 30.5, "overlay": "out/overlay.webm", "voice": "voice.mp3", "voice_offset": 0.25, "bed": "out/bed.mp3",
+ "avatar": {"src": "twin.mp4", "zoom": 1.6, "head_y": 0.55},
+ "punch": [[1.4, 2.6], [8.6, 10.4], [12.2, 13.4], [17.6, 19.4], [25.3, 27.4], [28.4, 29.4]]}
