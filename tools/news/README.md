@@ -36,3 +36,6 @@ sfx.py — звуковая подложка: каждый раз РАЗНАЯ �
 python3 sfx.py spec.json words.json OUT/timing.json OUT/bed.mp3 music.mp3   # → compose music {audioUrl: raw bed.mp3, volume: 1}, без duckTo
 sh studio_voice.sh tts.mp3 voice.mp3                                         # студийный голос (рецепт «версия 3» без шумодава)
 ```
+
+## Банк звуков
+Свои звуки и музыка — tools/audio_bank/ (см. README там). Брать оттуда в дополнение к HeyGen search_audio_sounds, всё тихо, набор каждый раз разный.
