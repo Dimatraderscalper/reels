@@ -1,0 +1,1 @@
+{"total": 31.91, "blur_at": 27.91, "overlay": "out/overlay.webm", "voice": "voice.mp3", "voice_offset": 0.25, "bed": "out/bed.mp3", "avatar": {"src": "twin.mp4", "crop": [0, 330, 1080, 970], "panel": {"x": 178, "y": 1220, "w": 724, "h": 650, "border": 8}, "strip": "strip.png"}, "punch": []}

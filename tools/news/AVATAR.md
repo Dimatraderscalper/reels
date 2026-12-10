@@ -179,3 +179,17 @@ at chest height and return softly to rest between gestures.» Не больше 
 
 ## ДВИЖЕНИЕ (Дима 10.12 19:03)
 Меньше дёрганий глазами и головой: motionExpressiveness "less", в motionPrompt: голова почти неподвижна, взгляд спокойный и ровный на камеру, без быстрых перебросов глаз.
+
+# ⚠️ ДИМА 10.12 19:29 (разбор news1) — ВАЖНЕЕ правил выше про скорость, «less» и кадр
+- «Почему я говорю как наркоман? Голос бодрее» → медленно + паузы <break> + 6 кусков с падением тона в каждом. Теперь:
+  speed 1.25 (максимум API) на всё, вопрос 1.2; pitchVariance 1.2; НИКАКИХ <break> внутри; стыки кусков 0.1 с;
+  объяснения тоже ≥1.22 (не 1.05–1.1). Темп news2 ≈ 6 слогов/с (news1 был 4,9). Ниже 5,8 слога/с не опускаться.
+- «хАкерам» — ударение на первое «а»: ха́кер, ха́керы, ха́керам (в stress_dict.json).
+- «Глаза тормозят, сделай более живые» → motionExpressiveness НЕ ставить (default), в motionPrompt «Lively eyes: natural blinking,
+  mostly looking into the camera, brief glances to the side under a second… All motion smooth, no jerks.»
+- «Всегда должны быть какие-то жесты» → «Natural expressive gestures with both hands the whole time, smooth and relaxed, never counting on fingers».
+  Dima-26 так даёт движение рук ~28% времени (news1 с "less" — 15%).
+- «Почему я так близко» → НЕ резать Диму крупно. Dima-26 целиком с руками: crop [0,330,1080,970] в рамке-панели
+  (render.py: "avatar": {"src","crop","panel":{x,y,w,h,border},"strip":"strip.png"}). Образец: media/2026-12-10/news2.
+- «Надоел один и тот же стиль верхнего видео… каждый раз меняй и никогда не повторяй предыдущий» → tools/light/STYLES.md:
+  перед роликом прочитать журнал стилей, выбрать НОВЫЙ (цвет, фон, свечи, картинки, подписи, фото, шрифт, рамка аватара), после — дописать.

@@ -31,8 +31,15 @@ def main(plan_p, out_p):
           f"[va][ba]amix=inputs=2:normalize=0:duration=longest[a]")
     if AVF:
         fc = AVF + fc[fc.index("[0:v][av]overlay"):]
+    extra = []
+    if av.get("panel"):  # Дима 10.12: «почему я так близко… жесты рук» → весь Дима с руками в рамке-панели на фоне темы (strip 1080x730)
+        pn = av["panel"]; cx, cy, cw, chh = av["crop"]; bw = pn.get("border", 8)
+        fc = (f"[1:v]tpad=start_mode=clone:start_duration={off:.3f}:stop_mode=clone:stop_duration={T:.3f},trim=duration={T:.3f},setpts=PTS-STARTPTS,fps=30,"
+              f"crop={cw}:{chh}:{cx}:{cy},scale={pn['w']}:{pn['h']},setsar=1,{WARM}{BLUR},pad={pn['w']+2*bw}:{pn['h']+2*bw}:{bw}:{bw}:color={pn.get('bc','0x111111')}[av];"
+              f"[5:v]format=rgba[st];[0:v][st]overlay=0:1190[bg];[bg][av]overlay={pn['x']-bw}:{pn['y']-bw}[b];" + fc[fc.index("[2:v]format=rgba[o]"):])
+        extra = ["-loop", "1", "-framerate", "30", "-t", f"{T:.3f}", "-i", P(av["strip"])]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c=0xfdf6ee:s=1080x1920:r=30:d={T:.3f}",
-                    "-i", P(av["src"]), "-c:v", "libvpx-vp9", "-i", P(pl["overlay"]), "-i", P(pl["voice"]), "-i", P(pl["bed"]),
+                    "-i", P(av["src"]), "-c:v", "libvpx-vp9", "-i", P(pl["overlay"]), "-i", P(pl["voice"]), "-i", P(pl["bed"]), *extra,
                     "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{T:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                     "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_p], check=True)
     print("render ok", out_p)

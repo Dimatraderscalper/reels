@@ -64,6 +64,16 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font
 #cover{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:1;overflow:hidden}
 #world{position:absolute;left:0;top:0;width:1080px;height:1190px}
 #flash{position:absolute;left:0;top:0;width:1080px;height:1190px;background:#fff;opacity:0;pointer-events:none}
+#deco{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.photo{position:absolute;background:#fff;padding:14px 14px 18px;border-radius:10px;box-shadow:0 22px 46px rgba(30,20,80,.28)}
+.photo img{width:100%;display:block;border-radius:4px}
+.photo .cap{font:800 34px Inter;color:#17123a;text-align:center;margin-top:10px;white-space:nowrap}
+.bubble{position:absolute;background:#fff;border:6px solid #17123a;border-radius:44px;padding:20px 34px;font:900 64px Inter;color:#17123a;line-height:1.05;text-align:center}
+.bubble::after{content:'';position:absolute;bottom:-50px;left:90px;border-style:solid;border-width:50px 18px 0 30px;border-color:#17123a transparent transparent transparent}
+.bubble::before{content:'';position:absolute;bottom:-34px;left:97px;border-style:solid;border-width:38px 12px 0 22px;border-color:#fff transparent transparent transparent;z-index:2}
+.bubble.br::after{left:auto;right:90px;border-width:50px 30px 0 18px}.bubble.br::before{left:auto;right:97px;border-width:38px 22px 0 12px}
+.bubble.box{border-radius:6px}.bubble.box::after,.bubble.box::before{display:none}
+.tagx{position:absolute;padding:6px 22px;font:900 40px Inter;color:#fff;border-radius:10px;white-space:nowrap}
 """
 
 JS = r"""
@@ -86,6 +96,26 @@ def kinetic_html(i, b):
         lines.append(f'<div class="kw" style="top:{line["y"]}px;font-size:{line.get("size",120)}px">{"".join(ws)}</div>')
     emo = "".join(f'<div class="emo" id="ke{i}_{j}" style="left:{e["x"]}px;top:{e["y"]}px;font-size:{e.get("size",150)}px">{e["e"]}</div>' for j, e in enumerate(b.get("emoji", [])))
     return "".join(lines) + emo
+
+def theme_css(th):
+    """Тема оформления (Дима 10.12: «каждый раз меняй стиль и графику верхнего видео и никогда не повторяй предыдущий»)."""
+    c = []
+    if th.get("stage"): c.append(f"#stage{{background:{th['stage']}}}")
+    if th.get("pattern"): c.append(f"#grid{{{th['pattern']}}}")
+    if th.get("blobs") == []: c.append(".bl{display:none}")
+    elif th.get("blobs"): c += [f"#b{k+1}{{background:{v}}}" for k, v in enumerate(th["blobs"])]
+    if th.get("font"): c.append(f"#stage *,#cover *,#final *,#deco *{{font-family:{th['font']} !important}}")
+    if th.get("bar"): c.append(f"#prog,#seam{{background:{th['bar']}}}")
+    c.append(th.get("css", ""))
+    return "\n".join(c)
+
+def absimg(o, base):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("img", "src_img") and isinstance(v, str) and not v.startswith(("file:", "http")): o[k] = "file://" + os.path.abspath(os.path.join(base, v))
+            else: absimg(v, base)
+    elif isinstance(o, list):
+        for x in o: absimg(x, base)
 
 def build(spec, words):
     cue = make_cue(words)
@@ -122,11 +152,15 @@ def build(spec, words):
         fin = resolve(fin, cue); fin["t"] = max(fin["t"], total - fin.get("last", 5.0)) if fin.get("last") else fin["t"] + off
         for ln in fin.get("lines", []):
             for w in ln["words"]: w["t"] = max(w.get("t", 0) + off, fin["t"] + .1 + .12 * ln["words"].index(w))
-    data = {"B": B, "total": total, "subs": subs_words if spec.get("subs", True) else [], "cover": cover, "cover_end": B[0]["at"], "final": fin}
-    page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
+    deco = spec.get("deco", [])
+    th = spec.get("theme", {})
+    data = {"B": B, "total": total, "subs": subs_words if spec.get("subs", True) else [], "cover": cover, "cover_end": B[0]["at"], "final": fin, "theme": th, "deco": deco}
+    absimg(data, spec.get("_base", "."))
+    page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}
+{theme_css(spec.get("theme", {}))}</style></head><body>
 <div id="stage"><div class="bl" id="b1" style="width:620px;height:620px;background:#ffc4dd"></div><div class="bl" id="b2" style="width:560px;height:560px;background:#c9d6ff"></div>
 <div class="bl" id="b3" style="width:520px;height:520px;background:#bff3e3"></div><div id="grid"></div>
-<div id="world">{''.join(html)}</div><div id="subs"></div><div id="prog"></div><div id="flash"></div></div><div id="seam"></div>
+<div id="world">{''.join(html)}</div><div id="subs"></div><div id="prog"></div><div id="flash"></div></div><div id="seam"></div><div id="deco"></div>
 <div id="final" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0"></div><div id="cover"></div>
 <script>{JS}
 const D={json.dumps(data, ensure_ascii=False)};
@@ -148,7 +182,7 @@ async def shoot(page_path, times, fr, transparent):
 def main():
     spec_p, words_p, out = sys.argv[1], sys.argv[2], sys.argv[3]
     os.makedirs(out, exist_ok=True)
-    spec = json.load(open(spec_p)); words = json.load(open(words_p))
+    spec = json.load(open(spec_p)); words = json.load(open(words_p)); spec["_base"] = os.path.dirname(os.path.abspath(spec_p))
     page, timing = build(spec, words)
     hp = os.path.abspath(os.path.join(out, "overlay.html")); open(hp, "w").write(page)
     pv = os.environ.get("PREVIEW")
