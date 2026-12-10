@@ -198,3 +198,10 @@ at chest height and return softly to rest between gestures.» Не больше 
 motionExpressiveness НЕ ставить (default), как в первом. motionPrompt:
 «All hand and body movements are smooth and fluid, gently easing in and out, never jerky. Relaxed confident man talking to friends. Natural expressive gestures with both hands the whole time, mixing in up to 4 signature moves along the speech: raises index finger up as if saying "listen", open-palm explaining gestures, small dismissive wave of the hand with a smirk, points up at the screen above. Never counts on fingers. Slowly swivels the chair a little left and right a couple of times. Lively eyes: natural blinking, mostly looking into the camera, brief glances to the monitor under a second. Small natural head nods and tilts. Friendly face with natural smiles from time to time, like in a relaxed chat with friends.»
 Набор фирменных жестов в каждом ролике свой (журнал «жесты»). Голос — только «Dima Professional» по разделам выше.
+
+# ⚠️ ГЛАЗА (Дима 10.12 20:56: «глаза, когда со стороны переходят прямо, видно что ИИ») — важнее всех строк выше про «glances to the monitor/side»
+Взгляды в сторону и на монитор НЕ просить вообще: переход взгляда сбоку в камеру у HeyGen выглядит фальшиво.
+В motionPrompt вместо фразы про глаза: «Eyes look straight into the camera the whole time: the gaze never leaves the camera, never glances
+to the side, never jumps. When the head tilts or the chair swivels, the eyes stay locked on the camera. Eyes are alive only through natural
+blinking, expressive eyebrows and a slight squint when smiling.» Остальное — как в разделе «АВАТАР КАК ПЕРВЫЙ».
+Проверено на news2 v3 (HeyGen c8d0d28cc1690258c005cb6679c3993f): при поворотах кресла глаза остаются в камере, руки в движении ~25% времени.
