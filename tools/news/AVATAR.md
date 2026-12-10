@@ -80,7 +80,7 @@
 - Двойник: look **«Dima -- 1»** `avatar_id = 0e3c74d32e1a4d35b5bef72b5d4ed573` (digital_twin, 1920×1080, кресло, фон-акустика).
   Группа `6d280859c6d14ccd8a3ee48e266ced99`. Новые образы (одежда/фон) — create_avatar_looks (Дима жмёт «создать» в карточке);
   когда появятся — чередовать, для движения: `engine {"type":"heygen-avatar-6-turbo","reference_look_id": "0e3c…"}`.
-- Голос Димы в HeyGen: `voice_id = 472b9dea62bf4c56ba862024a3b3b599`, (10.12: НЕ брать default_voice_id нового двойника «Dima -- 19» f3b666… — Дима: «это не мой голос»; всегда этот id)
+- Голос Димы в HeyGen: `voice_id = ce7619d3484c420e821e7976619ac65c`, (10.12: НЕ брать default_voice_id нового двойника «Dima -- 19» f3b666… — Дима: «это не мой голос»; всегда этот id)
   `voiceSettings = {"engine_settings": {"engine_type": "heygen_voice", "model": "heygen-voice-1"}}`.
   Голос НЕ из ElevenLabs. Звук из видео HeyGen — как есть, без обработки.
 - Видео: `create_video_from_avatar(avatarId, script, voiceId, voiceSettings, motionExpressiveness "default", motionPrompt, title)`
@@ -157,7 +157,12 @@ at chest height and return softly to rest between gestures.» Не больше 
 - Хвост голоса: слово в самом конце озвучки глотается («профита»). Лечение: перед финальным словом тире/пауза («Всех обнял, всем — профита!»), к mp3 добавить 0.9 с тишины (`ffmpeg -i v.mp3 -af apad=pad_dur=0.9 -c:a libmp3lame -q:a 0`) и только потом рендерить аватар.
 
 # ✅ ОДОБРЕНО ДИМОЙ 10.12 («идеально») — аватар «Dima -- 19» за ноутбуком
-- look id `eea788fb342d4d8e819594998af74174` (digital twin, 9:16) + голос Димы `472b9dea62bf4c56ba862024a3b3b599` (НЕ default voice двойника).
+- look id `eea788fb342d4d8e819594998af74174` (digital twin, 9:16) + голос Димы `ce7619d3484c420e821e7976619ac65c` (НЕ default voice двойника).
 - Голос: create_speech_without_player, speed 1.12, ru, mp3 → create_video_from_avatar(audioUrl, aspectRatio 9:16).
 - motionPrompt: «He sits at his laptop and explains something to the camera like to a friend. Natural relaxed gesticulation with one hand, never counting on fingers. Eyes are alive: natural blinking, brief glances at the laptop screen and back to the camera. Small natural head nods and tilts. Calm confident face the whole time: mouth never opens into a wide smile, no teeth-showing grin, at most a slight closed-lip smirk. All motion smooth and fluid.»
 - Проба: media нет, HeyGen video_id 1df3e0c1a5f80b5efa5290c06dd20266 (текст про ДВ и ПАиЕ, 17,6 с).
+
+# ⚠️⚠️⚠️ ГОЛОС С 10.12 15:56 (важнее всего выше про voice_id)
+Дима: «голос везде только мой профессиональный». ВЕЗДЕ, во всех задачах: voice_id `ce7619d3484c420e821e7976619ac65c` («Dima Professional», professional clone).
+Старый instant-голос golos_dima_chistyi_2 (472b9dea…) и default-голоса двойников (f3b666… и др.) НЕ использовать.
+Профессиональный голос НЕ исполняет аудио-теги в квадратных скобках ([laughs] и т.п.) и expressivenessBoost — теги в текст не ставить; паузы: <break time="0.5s"/>.
