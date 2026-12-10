@@ -80,7 +80,7 @@
 - Двойник: look **«Dima -- 1»** `avatar_id = 0e3c74d32e1a4d35b5bef72b5d4ed573` (digital_twin, 1920×1080, кресло, фон-акустика).
   Группа `6d280859c6d14ccd8a3ee48e266ced99`. Новые образы (одежда/фон) — create_avatar_looks (Дима жмёт «создать» в карточке);
   когда появятся — чередовать, для движения: `engine {"type":"heygen-avatar-6-turbo","reference_look_id": "0e3c…"}`.
-- Голос Димы в HeyGen: `voice_id = 472b9dea62bf4c56ba862024a3b3b599`,
+- Голос Димы в HeyGen: `voice_id = 472b9dea62bf4c56ba862024a3b3b599`, (10.12: НЕ брать default_voice_id нового двойника «Dima -- 19» f3b666… — Дима: «это не мой голос»; всегда этот id)
   `voiceSettings = {"engine_settings": {"engine_type": "heygen_voice", "model": "heygen-voice-1"}}`.
   Голос НЕ из ElevenLabs. Звук из видео HeyGen — как есть, без обработки.
 - Видео: `create_video_from_avatar(avatarId, script, voiceId, voiceSettings, motionExpressiveness "default", motionPrompt, title)`
