@@ -155,3 +155,9 @@ at chest height and return softly to rest between gestures.» Не больше 
 - Руки у HeyGen выходят бледнее и светлее лица. Лечится в монтаже: `python3 tools/news/skin_fix.py in.mp4 out.mp4` (мягко теплит только бледную кожу, лицо и футболку не трогает).
 - Текущий образ (Дима 09.12, выбрал «первое видео»): **«Dima -- 7»** `03ae095db7924fdab979a077a90c2ec8` (группа 4db88e2ab03840598420d17bf798a165, digital_twin, 720×1280); «Dima2 -- 4» удалён. Руки: этот образ повторяет обучающее видео — руки сцеплены перед грудью, подсказки «правая на столе, левая опущена» (default и less) его не переламывают; для другой позы нужен образ с другим обучающим роликом.
 - Хвост голоса: слово в самом конце озвучки глотается («профита»). Лечение: перед финальным словом тире/пауза («Всех обнял, всем — профита!»), к mp3 добавить 0.9 с тишины (`ffmpeg -i v.mp3 -af apad=pad_dur=0.9 -c:a libmp3lame -q:a 0`) и только потом рендерить аватар.
+
+# ✅ ОДОБРЕНО ДИМОЙ 10.12 («идеально») — аватар «Dima -- 19» за ноутбуком
+- look id `eea788fb342d4d8e819594998af74174` (digital twin, 9:16) + голос Димы `472b9dea62bf4c56ba862024a3b3b599` (НЕ default voice двойника).
+- Голос: create_speech_without_player, speed 1.12, ru, mp3 → create_video_from_avatar(audioUrl, aspectRatio 9:16).
+- motionPrompt: «He sits at his laptop and explains something to the camera like to a friend. Natural relaxed gesticulation with one hand, never counting on fingers. Eyes are alive: natural blinking, brief glances at the laptop screen and back to the camera. Small natural head nods and tilts. Calm confident face the whole time: mouth never opens into a wide smile, no teeth-showing grin, at most a slight closed-lip smirk. All motion smooth and fluid.»
+- Проба: media нет, HeyGen video_id 1df3e0c1a5f80b5efa5290c06dd20266 (текст про ДВ и ПАиЕ, 17,6 с).
