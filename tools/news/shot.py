@@ -7,11 +7,11 @@ python3 tools/news/shot.py URL out.png [--sel "CSS"] [--text "фраза"] [--h 
 Без опций — верх страницы (телефонный вид, ширина 1080 px)."""
 import sys, argparse, asyncio
 from playwright.async_api import async_playwright
-tgt = None; ttext = ""
+tgt = None; ttext = ""; tpng = ""
 ACCEPT = ["Accept all","Accept","I agree","Agree","Принять","Принять все","Согласен","Хорошо","OK","Got it","Allow all"]
 async def main(a):
     async with async_playwright() as p:
-        global tgt, ttext
+        global tgt, ttext, tpng
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width":360,"height":int(a.h/3) if a.h else 620}, device_scale_factor=3,
               is_mobile=True, has_touch=True, locale="ru-RU",
@@ -41,6 +41,21 @@ async def main(a):
             bb = await el.bounding_box(); k = 3
             tgt = (bb["x"]*k, bb["y"]*k, bb["width"]*k, bb["height"]*k)
             global ttext; ttext = (await el.inner_text()).strip()
+            # вырезаем САМ текст как есть (шрифт и цвет страницы), без фона — для text_pop.py
+            await el.evaluate("""e=>{const st=document.createElement('style');
+              st.textContent='*,*::before,*::after{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}canvas,video,svg:not(e *){visibility:hidden!important}';
+              document.head.appendChild(st);
+              for(const x of document.querySelectorAll('*')){x.style.setProperty('background','transparent','important');
+              x.style.setProperty('box-shadow','none','important');x.style.setProperty('text-shadow','none','important')}
+              document.documentElement.style.setProperty('background','transparent','important');
+              e.style.setProperty('white-space','normal','important');e.style.setProperty('overflow','visible','important');
+              e.style.setProperty('text-overflow','clip','important');e.style.setProperty('display','block','important');
+              e.style.setProperty('width','330px','important');e.style.setProperty('max-width','330px','important');
+              e.style.setProperty('-webkit-line-clamp','unset','important');e.style.setProperty('height','auto','important');
+              e.style.setProperty('max-height','none','important')}""")
+            await pg.wait_for_timeout(300)
+            global tpng; tpng = a.out.rsplit(".",1)[0]+"_text.png"
+            await el.screenshot(path=tpng, omit_background=True)
         else:
             await pg.screenshot(path=a.out)
         await b.close()
@@ -69,7 +84,7 @@ def card(path, angle, tgt=None):
         fw, fh = im.width+2*pad, im.height+2*pad; rw, rh = fr.size
         th = math.radians(angle); dx, dy = cx0-fw/2, cy0-fh/2
         rx = dx*math.cos(th) + dy*math.sin(th); ry = -dx*math.sin(th) + dy*math.cos(th)
-        json.dump({"cx": round(rx+rw/2+x+60), "cy": round(ry+rh/2+y+60), "w": round(bw), "h": round(bh), "angle": angle, "text": ttext},
+        json.dump({"cx": round(rx+rw/2+x+60), "cy": round(ry+rh/2+y+60), "w": round(bw), "h": round(bh), "angle": angle, "text": ttext, "text_png": tpng},
                   open(path.rsplit(".",1)[0]+".json","w"))
 ap = argparse.ArgumentParser(); ap.add_argument("url"); ap.add_argument("out")
 ap.add_argument("--sel"); ap.add_argument("--text"); ap.add_argument("--h", type=int, default=1900); ap.add_argument("--wait", type=int, default=2500)
