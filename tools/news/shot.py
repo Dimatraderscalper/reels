@@ -13,7 +13,7 @@ async def main(a):
     async with async_playwright() as p:
         global tgt
         b = await p.chromium.launch()
-        ctx = await b.new_context(viewport={"width":432,"height":a.h//2.5 if a.h else 760}, device_scale_factor=2.5,
+        ctx = await b.new_context(viewport={"width":360,"height":int(a.h/3) if a.h else 620}, device_scale_factor=3,
               is_mobile=True, has_touch=True, locale="ru-RU",
               user_agent="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36")
         pg = await ctx.new_page()
@@ -38,7 +38,7 @@ async def main(a):
             bb = await el.bounding_box(); vh = pg.viewport_size["height"]
             await pg.evaluate(f"window.scrollBy(0,{max(0,bb['y']-vh*0.3)})"); await pg.wait_for_timeout(400)
             await pg.screenshot(path=a.out)
-            bb = await el.bounding_box(); k = 2.5
+            bb = await el.bounding_box(); k = 3
             tgt = (bb["x"]*k, bb["y"]*k, bb["width"]*k, bb["height"]*k)
         else:
             await pg.screenshot(path=a.out)
@@ -48,7 +48,7 @@ async def main(a):
 def card(path, angle, tgt=None):
     from PIL import Image, ImageDraw, ImageFilter
     im = Image.open(path).convert("RGB")
-    W, H = 1080, 1920; maxw, maxh = 1010, 1760
+    W, H = 1080, 1920; maxw, maxh = 1100, 1840
     s = min(maxw/im.width, maxh/im.height); im = im.resize((int(im.width*s), int(im.height*s)), Image.LANCZOS)
     r = 38; pad = 14
     fr = Image.new("RGBA", (im.width+2*pad, im.height+2*pad), (0,0,0,0)); d = ImageDraw.Draw(fr)
@@ -60,7 +60,7 @@ def card(path, angle, tgt=None):
     sh.paste((0,0,0,120), (60+18, 60+30), fr.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(28))
     out = Image.new("RGBA", (W,H), (0,0,0,0))
     x, y = (W-sh.width)//2, (H-sh.height)//2
-    out.alpha_composite(sh, (x,y)); out.alpha_composite(fr, (x+60, y+60))
+    out.alpha_composite(sh, (x,y)); out.alpha_composite(fr, (x+60, y+60))  # края повёрнутого скрина могут чуть выходить за кадр — так живее
     out.save(path)
     if tgt:  # центр и размер выделенной фразы в координатах итогового кадра 1080×1920 (для лупы)
         import math, json
