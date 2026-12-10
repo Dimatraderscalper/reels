@@ -219,7 +219,10 @@ function gala(i,b,root){
       const pa=mk('path',{d,fill:'none',stroke:up?'#13b894':'#ff2d55','stroke-width':8,'stroke-linejoin':'round','stroke-linecap':'round'},sv);
       let L=0;for(let q=1;q<Q.length;q++)L+=Math.hypot(Q[q][0]-Q[q-1][0],Q[q][1]-Q[q-1][1]);pa.setAttribute('stroke-dasharray',L+' '+L);
       UPD.push(t=>pa.setAttribute('stroke-dashoffset',L-L*eio((t-tin-.3)/1.2)))}
+    let em=null;
+    if(c.emo){em=div(c.emo,`position:absolute;right:-30px;top:-70px;font-size:${c.esize||190}px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.25));z-index:5`,el);}
     sfx(tin,'whoosh');
+    UPD.push(t=>{if(em){em.style.transform=`scale(${elas((t-tin-.25)/.6)}) rotate(${Math.sin(t*3+k)*10}deg) translateY(${Math.sin(t*2.2+k)*10}px)`;em.style.opacity=cl((t-tin-.2)*5)}});
     UPD.push(t=>{const pin=eio((t-tin)/.55),pout=tout==null?0:eio((t-tout+.05)/.5);
       const peek=tout!=null&&t<tin?0:0;
       const x=(1-pin)*780-pout*900, ry=(1-pin)*-28+pout*30, sc=.9+.1*pin-.08*pout;
