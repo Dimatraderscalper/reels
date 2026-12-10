@@ -7,9 +7,11 @@ python3 tools/news/shot.py URL out.png [--sel "CSS"] [--text "фраза"] [--h 
 Без опций — верх страницы (телефонный вид, ширина 1080 px)."""
 import sys, argparse, asyncio
 from playwright.async_api import async_playwright
+tgt = None
 ACCEPT = ["Accept all","Accept","I agree","Agree","Принять","Принять все","Согласен","Хорошо","OK","Got it","Allow all"]
 async def main(a):
     async with async_playwright() as p:
+        global tgt
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width":432,"height":a.h//2.5 if a.h else 760}, device_scale_factor=2.5,
               is_mobile=True, has_touch=True, locale="ru-RU",
@@ -36,15 +38,17 @@ async def main(a):
             bb = await el.bounding_box(); vh = pg.viewport_size["height"]
             await pg.evaluate(f"window.scrollBy(0,{max(0,bb['y']-vh*0.3)})"); await pg.wait_for_timeout(400)
             await pg.screenshot(path=a.out)
+            bb = await el.bounding_box(); k = 2.5
+            tgt = (bb["x"]*k, bb["y"]*k, bb["width"]*k, bb["height"]*k)
         else:
             await pg.screenshot(path=a.out)
         await b.close()
-    if a.card is not None: card(a.out, a.card)
+    if a.card is not None: card(a.out, a.card, tgt)
 
-def card(path, angle):
+def card(path, angle, tgt=None):
     from PIL import Image, ImageDraw, ImageFilter
     im = Image.open(path).convert("RGB")
-    W, H = 1080, 1920; maxw, maxh = 900, 1500
+    W, H = 1080, 1920; maxw, maxh = 1010, 1760
     s = min(maxw/im.width, maxh/im.height); im = im.resize((int(im.width*s), int(im.height*s)), Image.LANCZOS)
     r = 38; pad = 14
     fr = Image.new("RGBA", (im.width+2*pad, im.height+2*pad), (0,0,0,0)); d = ImageDraw.Draw(fr)
@@ -58,6 +62,14 @@ def card(path, angle):
     x, y = (W-sh.width)//2, (H-sh.height)//2
     out.alpha_composite(sh, (x,y)); out.alpha_composite(fr, (x+60, y+60))
     out.save(path)
+    if tgt:  # центр и размер выделенной фразы в координатах итогового кадра 1080×1920 (для лупы)
+        import math, json
+        bx, by, bw, bh = [v*s for v in tgt]; cx0, cy0 = bx+bw/2+pad, by+bh/2+pad
+        fw, fh = im.width+2*pad, im.height+2*pad; rw, rh = fr.size
+        th = math.radians(angle); dx, dy = cx0-fw/2, cy0-fh/2
+        rx = dx*math.cos(th) + dy*math.sin(th); ry = -dx*math.sin(th) + dy*math.cos(th)
+        json.dump({"cx": round(rx+rw/2+x+60), "cy": round(ry+rh/2+y+60), "w": round(bw), "h": round(bh), "angle": angle},
+                  open(path.rsplit(".",1)[0]+".json","w"))
 ap = argparse.ArgumentParser(); ap.add_argument("url"); ap.add_argument("out")
 ap.add_argument("--sel"); ap.add_argument("--text"); ap.add_argument("--h", type=int, default=1900); ap.add_argument("--wait", type=int, default=2500)
 ap.add_argument("--hl", action="store_true"); ap.add_argument("--card", type=float)
