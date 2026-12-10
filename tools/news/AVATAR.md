@@ -193,3 +193,8 @@ at chest height and return softly to rest between gestures.» Не больше 
   (render.py: "avatar": {"src","crop","panel":{x,y,w,h,border},"strip":"strip.png"}). Образец: media/2026-12-10/news2.
 - «Надоел один и тот же стиль верхнего видео… каждый раз меняй и никогда не повторяй предыдущий» → tools/light/STYLES.md:
   перед роликом прочитать журнал стилей, выбрать НОВЫЙ (цвет, фон, свечи, картинки, подписи, фото, шрифт, рамка аватара), после — дописать.
+
+# ⚠️⚠️⚠️ АВАТАР КАК ПЕРВЫЙ «Dima -- 1» (Дима 10.12 19:47: «примени всё, что было в первом аватаре, к этому аватару, чтобы получался как первый»; 19:56: «улыбку оставь» — запрет широкой улыбки снят). Для текущего аватара (Dima-26 / «Dima -- 19»), дополняет раздел 19:29, важнее старых motionPrompt выше.
+motionExpressiveness НЕ ставить (default), как в первом. motionPrompt:
+«All hand and body movements are smooth and fluid, gently easing in and out, never jerky. Relaxed confident man talking to friends. Natural expressive gestures with both hands the whole time, mixing in up to 4 signature moves along the speech: raises index finger up as if saying "listen", open-palm explaining gestures, small dismissive wave of the hand with a smirk, points up at the screen above. Never counts on fingers. Slowly swivels the chair a little left and right a couple of times. Lively eyes: natural blinking, mostly looking into the camera, brief glances to the monitor under a second. Small natural head nods and tilts. Friendly face with natural smiles from time to time, like in a relaxed chat with friends.»
+Набор фирменных жестов в каждом ролике свой (журнал «жесты»). Голос — только «Dima Professional» по разделам выше.
