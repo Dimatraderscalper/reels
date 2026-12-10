@@ -205,3 +205,5 @@ motionExpressiveness НЕ ставить (default), как в первом. moti
 to the side, never jumps. When the head tilts or the chair swivels, the eyes stay locked on the camera. Eyes are alive only through natural
 blinking, expressive eyebrows and a slight squint when smiling.» Остальное — как в разделе «АВАТАР КАК ПЕРВЫЙ».
 Проверено на news2 v3 (HeyGen c8d0d28cc1690258c005cb6679c3993f): при поворотах кресла глаза остаются в камере, руки в движении ~25% времени.
+
+# ⛔ СТОП (Дима 10.12 21:03): «Дальше аватары не делай. Я голос поменяю» — новых аватар-роликов не делать, пока он не сменит голос и не скажет продолжать.
