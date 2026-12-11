@@ -5,4 +5,6 @@
 sfx/ — 17 видов × 3 варианта: whoosh, pop, ding, glass_tap, swipe, riser (длинный, обрезать), impact, cash, coins, keyboard, stamp (для «ФЕЙК»), wrong_buzzer, record_scratch (разоблачения), camera_zoom, down_drop (пролив), up_rise (памп), marker («Блокнот»).
 music/ — 4 трека по 45 с, без вокала: music_lofi, music_bright (новости), music_piano (обучение), music_noir (разоблачения).
 
+Дима 12.12: «все 4 трека дели, миксуй постоянно. Мешай музыку везде» → музыка во всех роликах = `python3 tools/audio_bank/mix.py <сек> music.mp3 [seed]`, каждый раз новый seed.
+
 Правила Димы: всё тихо («эффекты тише»), в каждом ролике разный набор; не ставить один и тот же трек два ролика подряд (смотри журнал). Можно миксовать с музыкой HeyGen.
