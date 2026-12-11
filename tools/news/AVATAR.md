@@ -11,6 +11,8 @@
 >   6 «In the first seconds his hands are folded on the desk, then his left hand opens toward the camera.»
 >   7 «In the first seconds he makes a short dismissive wave with one hand and a smirk.»
 >   8 «In the first seconds he places his right hand flat on his chest, then moves it forward, palm open.»
+>   9 «In the first seconds he makes no hand gestures at all, only a slight gentle sway of the upper body; the chair does not turn.» (Дима 11.12 23:40: «можно вообще не делать иногда движений, а просто покачиваться, а не крутиться»)
+> - КРЕСЛО НЕ ВСЕГДА (Дима 11.12 23:40: «не всегда пускай крутится… это тоже одно и то же движение»): поворот кресла — не больше чем в 1 из 3 аватар-роликов и никогда два ролика подряд; в остальных фраза про кресло в motionPrompt заменяется на «The chair stays still; at most a slight gentle sway of the upper body, head steady.» В журнал пиши «кресло да/нет».
 >   Кончился список — придумай новое движение, допиши сюда номером. Проверка: кадры 0–3 с не похожи на прошлый ролик.
 > - ПАЛЕЦ ВПЕРЁД (Дима 11.12 20:37: «можно не только жестикулировать, но и палец вперёд показать»): во всех аватар-роликах среди жестов 1–2 раза плавно показывает указательным пальцем вперёд, на зрителя (в камеру), на ключевой фразе. В motionPrompt: «Once or twice, on a key phrase, he smoothly points his index finger forward at the camera, at the viewer, then returns his hand to rest.»
 > - КОНЦОВКА С 11.12 20:52 (Дима: «пускай говорит в комментарии с правильным ударением»): ВМЕСТО «Пишите в кОменты/ко́мменты» — «Пишите в комментарии …» (коммента́рии) + по смыслу «ваше мнение / ваш ответ / ваши варианты». Слово «комменты» в голосе НЕ использовать: профессиональный голос не слушается ударений и говорит комЕнты. «стопЫ» — так же писать.
