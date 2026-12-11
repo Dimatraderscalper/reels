@@ -2,6 +2,16 @@
 > **⚠️⚠️⚠️ ДИМА 10.12 23:20 — ВАЖНЕЕ ВСЕГО НИЖЕ И ТЕКСТА ЗАДАЧ:**
 > - ВЗГЛЯД: образы с планшетом/ноутбуком (19 обучение, 22 разоблачение) — смотрит на ЭКРАН ПЛАНШЕТА, не мимо него; изредка коротко в камеру телефона. Образ 26 (новости) — в камеру. motionPrompt: «Looks at the tablet screen in front of him while talking, occasionally a short glance into the camera; never looks past the screen. A light, natural smile throughout.»
 > - ЛЁГКАЯ УЛЫБКА везде.
+> - ВСТУПЛЕНИЕ РУКАМИ КАЖДЫЙ РАЗ НОВОЕ (Дима 11.12 23:38: «не повторять одно и то же вступительное движение рук… каждый раз новое… сильно палевно… именно в первые секунды»): первое движение рук (первые 2–3 с) в КАЖДОМ аватар-ролике другое, не как в любом из 8 последних аватар-роликов журнала (колонка «вступление <№>» в log/published.txt — пиши её всегда). motionPrompt НАЧИНАЕТСЯ с выбранной фразы:
+>   1 «In the first seconds he spreads both open palms apart as he starts talking.»
+>   2 «In the first seconds he leans forward on his forearms, then lifts his right hand toward the camera.»
+>   3 «In the first seconds he raises his index finger up as if saying "listen".»
+>   4 «In the first seconds he gives a small shrug with both palms turned up.»
+>   5 «In the first seconds he points his index finger forward at the viewer.»
+>   6 «In the first seconds his hands are folded on the desk, then his left hand opens toward the camera.»
+>   7 «In the first seconds he makes a short dismissive wave with one hand and a smirk.»
+>   8 «In the first seconds he places his right hand flat on his chest, then moves it forward, palm open.»
+>   Кончился список — придумай новое движение, допиши сюда номером. Проверка: кадры 0–3 с не похожи на прошлый ролик.
 > - ПАЛЕЦ ВПЕРЁД (Дима 11.12 20:37: «можно не только жестикулировать, но и палец вперёд показать»): во всех аватар-роликах среди жестов 1–2 раза плавно показывает указательным пальцем вперёд, на зрителя (в камеру), на ключевой фразе. В motionPrompt: «Once or twice, on a key phrase, he smoothly points his index finger forward at the camera, at the viewer, then returns his hand to rest.»
 > - КОНЦОВКА С 11.12 20:52 (Дима: «пускай говорит в комментарии с правильным ударением»): ВМЕСТО «Пишите в кОменты/ко́мменты» — «Пишите в комментарии …» (коммента́рии) + по смыслу «ваше мнение / ваш ответ / ваши варианты». Слово «комменты» в голосе НЕ использовать: профессиональный голос не слушается ударений и говорит комЕнты. «стопЫ» — так же писать.
 > - ГОЛОВА (Дима 11.12 20:52: «поменьше шатает головой»): голова почти неподвижна, без покачиваний. В motionPrompt: «Keep his head mostly still and steady, no swaying or bobbing of the head; movement comes from the hands.»
