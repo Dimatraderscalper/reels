@@ -226,3 +226,4 @@ blinking, expressive eyebrows and a slight squint when smiling.» Остальн
 ElevenLabs кончился (≈0 знаков, Дима отменяет подписку). Scribe НЕ вызывать. Тайминги слов брать из самой озвучки HeyGen:
 create_speech_without_player(... withTimestamps true) → word timestamps → words.json [{"w","s","e"}] (звук видео совпадает с TTS, проверено 05.12).
 Нет таймингов в ответе — локальное распознавание (sherpa-onnx GigaAM, как asr.py Джарвиса), бесплатно.
+- 11.12 (аватар-новости «Короче»): create_speech 62 слова при speed 1.25 pv 1.2 → 21,4 с, взято с первого раза. shot.py: --text на coindesk.ru и cointelegraph не находит элемент (таймаут/мелкий мета-тег) — брать cryptobriefing/cryptoticker/forklog. Оверлей-PNG с fade в ffmpeg требует -loop 1 -t, иначе вопрос не показывается. Сборка — media/2026-12-11/news/build.sh. Пост: ≥5 ч после «Блокнота» (16:00) → 21:00.
