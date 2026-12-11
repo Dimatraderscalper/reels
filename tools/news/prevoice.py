@@ -1,7 +1,7 @@
 """Проверка текста ПЕРЕД озвучкой в HeyGen (Дима 08.12: орфография → пунктуация → ударения, только потом голос).
 python3 tools/news/prevoice.py script.txt  → печатает ошибки/предупреждения и pronunciationDictionary для create_speech_without_player.
 Ошибки (errors) исправить обязательно; предупреждения (warnings) проверить глазами по gramota.ru."""
-import json, re, sys, os
+import os, json, re, sys, os
 
 D = json.load(open(os.path.join(os.path.dirname(__file__), "stress_dict.json")))
 D = {k.lower(): v for k, v in D.items() if not k.startswith("_")}
@@ -28,7 +28,10 @@ def main(path):
         elif re.search(r"(сот|стам|стах|стами|десяти|надцати)$", lw): warns.append(f"числительное не в словаре — проверь ударение и добавь: {w}")
     for m in re.finditer(r"[^,.!?:;—(\s]\s+(а|но|что|чтобы|потому что)\s", t):
         warns.append(f"запятая перед «{m.group(1)}»? …{t[max(0, m.start()-20):m.end()+10].strip()}…")
-    if re.search(r"(?i)\bк[оО]м{1,2}ент(?!ари|атор)[а-яё]*", t): errors.append("«комменты/кОменты» → «комментарии» (Дима 11.12: везде «Пишите в комментарии», голос ставит комЕнты)")
+    VW = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice_words.json"), encoding="utf-8"))
+    for b in VW["bad"]:
+        m = re.search(b["pattern"], raw if b["pattern"] == "[A-Za-z]" else t, 0 if b.get("case_sensitive") else re.I)
+        if m: errors.append(f"голос HeyGen: «{m.group(0)}» — {b['problem']} → {b['replace']}")
     if re.search(r"\s[,.!?:;]", t): errors.append("пробел перед знаком препинания")
     if re.search(r"[,.!?:;][^\s»)\]—]", t): warns.append("нет пробела после знака препинания")
     if t.count("!") > 3: warns.append("слишком много «!» — восклицание только в хуке и в громких местах")
