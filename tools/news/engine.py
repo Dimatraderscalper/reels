@@ -143,6 +143,8 @@ def build(spec, words):
             if sc.get("loupe"): extra.append(sc["loupe"]["y"])
             lo = min([c[2] for c in cd] + extra); hi = max([c[1] for c in cd] + extra)
             pad = (hi - lo) * .08 or 1; lo -= pad; hi += pad
+            VOL = sc.get("volume")  # объём под свечами (реальные данные): [v,...] + vol_avg [v,...] (средний, напр. SMA20) + vol_tags [{i,text,at,color}]
+            VH = 150 if VOL else 0; PADB0 = PADB; PADB = PADB + VH
             Y = lambda v: PADT + (CH - PADT - PADB) * (hi - v) / (hi - lo)
             step = (CW - PADL * 2) / n; bw = max(4, step * .62)
             g = [f'<line x1="0" x2="{CW}" y1="{PADT + k * (CH - PADT - PADB) / 5:.0f}" y2="{PADT + k * (CH - PADT - PADB) / 5:.0f}" stroke="#ffffff14" stroke-width="2"/>' for k in range(6)]
@@ -158,8 +160,26 @@ def build(spec, words):
             for j, (o, h_, l_, c) in enumerate(cd):
                 x = PADL + step * j + step / 2; up = c >= o; colr = "#22c55e" if up else "#ef4444"
                 y1, y2 = Y(max(o, c)), Y(min(o, c))
+                vb = ""
+                if VOL:
+                    vmx = max(max(VOL), max(sc.get("vol_avg") or [0])); vh_ = (VH - 30) * VOL[j] / vmx
+                    vb = f'<rect x="{x - bw / 2:.1f}" y="{CH - PADB0 - vh_:.1f}" width="{bw:.1f}" height="{vh_:.1f}" fill="{colr}" fill-opacity=".45" rx="1"/>'
                 cs_.append(f'<g id="{sid}c{j}" style="opacity:0"><line x1="{x:.1f}" x2="{x:.1f}" y1="{Y(h_):.1f}" y2="{Y(l_):.1f}" stroke="{colr}" stroke-width="3"/>'
-                           f'<rect x="{x - bw / 2:.1f}" y="{y1:.1f}" width="{bw:.1f}" height="{max(3, y2 - y1):.1f}" fill="{colr}" rx="2"/></g>')
+                           f'<rect x="{x - bw / 2:.1f}" y="{y1:.1f}" width="{bw:.1f}" height="{max(3, y2 - y1):.1f}" fill="{colr}" rx="2"/>{vb}</g>')
+            va_ev, vt_ev = None, []
+            if VOL:
+                vmx = max(max(VOL), max(sc.get("vol_avg") or [0]))
+                cs_.append(f'<text x="{PADL}" y="{CH - PADB0 - VH + 8:.0f}" font-size="24" font-weight="800" fill="#94a3b8">ОБЪЁМ</text>')
+                if sc.get("vol_avg"):
+                    VA = sc["vol_avg"]; pts_ = " ".join(f"{PADL + step * j + step / 2:.1f},{CH - PADB0 - (VH - 30) * VA[j] / vmx:.1f}" for j in range(len(VA)))
+                    cs_.append(f'<g id="{sid}vg" style="opacity:0"><polyline points="{pts_}" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="10 7"/>'
+                               f'<text x="{PADL + step * (len(VA) - 1):.0f}" y="{CH - PADB0 - (VH - 30) * VA[-1] / vmx - 12:.0f}" text-anchor="end" font-size="24" font-weight="900" fill="#f59e0b" stroke="#0b1220" stroke-width="6" paint-order="stroke">{H.escape(sc.get("vol_avg_text", "средний"))}</text></g>')
+                    va_ev = cue(sc.get("vol_avg_at"), a + 1)
+                for j, VT in enumerate(sc.get("vol_tags", [])):
+                    fi_ = float(VT["i"]); i_ = int(round(fi_)); x = PADL + step * fi_ + step / 2; cc = col(VT.get("color"), "#e11d48")
+                    ty_ = CH - PADB0 - (VH - 30) * max(VOL[i_], (sc.get("vol_avg") or [0] * n)[i_]) / vmx - 16
+                    cs_.append(f'<g id="{sid}vt{j}" style="opacity:0"><text x="{x:.1f}" y="{ty_:.1f}" text-anchor="middle" font-size="34" font-weight="900" fill="{cc}" stroke="#0b1220" stroke-width="8" paint-order="stroke">{H.escape(VT["text"])}</text></g>')
+                    vt_ev.append(cue(VT.get("at"), a + 1.5))
             lv, lv_ev = [], []
             for j, L in enumerate(sc.get("levels", [])):
                 yy = Y(L["y"]); cc = col(L.get("color"), "#ffd400")
@@ -276,7 +296,7 @@ def build(spec, words):
                           f'<text id="{sid}lt" x="0" y="0" text-anchor="middle" font-size="36" font-weight="900" fill="#ffd400" stroke="#0b1220" stroke-width="8" paint-order="stroke">{H.escape(LP.get("text", ""))}</text></g>')
             r0, r1 = sc.get("reveal", [None, None]) if isinstance(sc.get("reveal"), list) else (None, None)
             ra = cue(r0, a + .1); rb = cue(r1, ra + 1.4)
-            ev.update(tg=tg_ev, n=n, ra=ra, rb=max(rb, ra + .4), lv=lv_ev, mk=mk_ev, zn=zn_ev, ci=ci_ev, pa=pa_ev, po=po_ev, gl=gl_ev, zm=zm_ev, lp=lp_ev, CW=CW, CH=CH)
+            ev.update(va=va_ev if VOL else None, vt=vt_ev if VOL else [], tg=tg_ev, n=n, ra=ra, rb=max(rb, ra + .4), lv=lv_ev, mk=mk_ev, zn=zn_ev, ci=ci_ev, pa=pa_ev, po=po_ev, gl=gl_ev, zm=zm_ev, lp=lp_ev, CW=CW, CH=CH)
             lab = sc.get("label", "схема")
             hd = sc.get("header")  # {"ticker": "BTCUSDT", "tf": "1Ч", "price": "59 410", "chg": "−2,44%"} — только реальные данные
             hd_html = ""
@@ -498,6 +518,8 @@ window.setT=(t)=>{{ layout(); window._t=t;
   for(const s of T.scenes){{ const el=$(s.id); show(el,s.a+(s===T.scenes[0]?.15:-.05),s.b-.12);
     if(s.type=='counter'){{ const p=e3(cl((t-s.ca)/Math.max(.6,s.cb-s.ca))); $(s.id+'n').textContent=fmt(s.v0+(s.v1-s.v0)*p,s); }}
     if(s.type=='chart'){{ chartFx(s,t); for(let j=0;j<s.n;j++){{ const tj=s.ra+(s.rb-s.ra)*j/Math.max(1,s.n-1); $(s.id+'c'+j).style.opacity=cl((t-tj)/.12); }}
+      if(s.va!=null) $(s.id+'vg').style.opacity=cl((t-s.va)/.5);
+      (s.vt||[]).forEach((a,j)=>{{ const g=$(s.id+'vt'+j), p=cl((t-a)/.3); g.style.opacity=p; g.style.transform=`translateY(${{(1-e3(p))*20}}px)`; }});
       s.lv.forEach((a,j)=>{{ const p=cl((t-a)/.45); $(s.id+'l'+j).style.opacity=p>0?1:0; $(s.id+'ll'+j).setAttribute('x2',860*e3(p)); }});
       s.mk.forEach((a,j)=>{{ const g=$(s.id+'m'+j), p=cl((t-a)/.3); g.style.opacity=p; g.style.transform=`translateY(${{(1-e3(p))*-40}}px)`; }}); }}
     if(s.type=='bars') s.bars.forEach((b,j)=>{{ $(s.id+'b'+j).style.width=(b.w*e3(cl((t-b.t)/.6)))+'%'; }});
